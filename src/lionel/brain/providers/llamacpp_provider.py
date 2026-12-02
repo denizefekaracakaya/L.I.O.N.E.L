@@ -62,7 +62,7 @@ from typing import Any, Iterator, Mapping, Optional
 
 from lionel.brain.cancellation import CancellationRegistry
 
-__all__ = ["LlamaCppProvider", "LlamaCppError"]
+__all__ = ["LlamaCppProvider", "LlamaCppError", "create"]
 
 # `llama_cpp` is imported LAZILY, inside `_default_factory`, and nowhere else in this
 # module. Two reasons, the same ones `lionel.memory`'s fastembed import gives:
@@ -342,3 +342,14 @@ def _translate_tool(tool: Mapping[str, Any]) -> dict[str, Any]:
         "function": {"name": tool["name"], "description": tool["description"],
                     "parameters": tool["input_schema"]},
     }
+
+
+def create(settings: Mapping[str, Any], *,
+           cancellation_registry: Optional[CancellationRegistry] = None) -> LlamaCppProvider:
+    """`lionel.brain.factory`'s entry point. Settings keys: `model_path` (or `model`),
+    `max_context_tokens`, optional `max_output_tokens` (default 1024), `n_gpu_layers`."""
+    return LlamaCppProvider(settings.get("model_path") or settings["model"],
+                            int(settings["max_context_tokens"]),
+                            int(settings.get("max_output_tokens") or 1024),
+                            n_gpu_layers=int(settings.get("n_gpu_layers") or 0),
+                            cancellation_registry=cancellation_registry)

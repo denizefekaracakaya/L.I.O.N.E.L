@@ -131,6 +131,14 @@ class TestRequestTranslation(unittest.TestCase):
         payload = self._sent_payload(base_request(max_output_tokens=256))
         self.assertEqual(256, payload["options"]["num_predict"])
 
+    def test_thinking_is_disabled_to_match_declared_capability(self):
+        payload = self._sent_payload(base_request())
+        self.assertIs(False, payload["think"])
+
+    def test_num_ctx_is_always_the_declared_context_window(self):
+        payload = self._sent_payload(base_request())
+        self.assertEqual(8192, payload["options"]["num_ctx"])
+
     def test_temperature_passes_through_options(self):
         payload = self._sent_payload(base_request(temperature=0.3))
         self.assertEqual(0.3, payload["options"]["temperature"])
@@ -353,12 +361,36 @@ class TestHealth(unittest.TestCase):
         def handler(req: httpx.Request) -> httpx.Response:
             if req.url.path == "/api/version":
                 return httpx.Response(200, json={"version": "0.5.0"})
+            if req.url.path == "/api/tags":  # pulled, just not resident
+                return httpx.Response(200, json={"models": [{"model": "m"}]})
             return httpx.Response(200, json={"models": [{"model": "some-other-model"}]})
         provider = OllamaProvider("http://x", "m", 8192, client=mock_client(handler))
         h = provider.health()
         self.assertTrue(h["live"])
         self.assertFalse(h["ready"])
         self.assertEqual("loading", h["state"])
+
+    def test_a_model_that_was_never_pulled_reports_error_with_the_fix(self):
+        def handler(req: httpx.Request) -> httpx.Response:
+            if req.url.path == "/api/version":
+                return httpx.Response(200, json={"version": "0.40.19"})
+            return httpx.Response(200, json={"models": [{"model": "qwen3:8b"}]})
+        provider = OllamaProvider("http://x", "qwen3.5:4b", 8192, client=mock_client(handler))
+        h = provider.health()
+        self.assertTrue(h["live"])
+        self.assertFalse(h["ready"])
+        self.assertEqual("error", h["state"])
+        self.assertIn("ollama pull qwen3.5:4b", h["degraded_reason"])
+
+    def test_tags_unavailable_falls_back_to_loading(self):
+        def handler(req: httpx.Request) -> httpx.Response:
+            if req.url.path == "/api/version":
+                return httpx.Response(200, json={"version": "0.5.0"})
+            if req.url.path == "/api/tags":
+                return httpx.Response(500)
+            return httpx.Response(200, json={"models": []})
+        provider = OllamaProvider("http://x", "m", 8192, client=mock_client(handler))
+        self.assertEqual("loading", provider.health()["state"])
 
 
 @unittest.skipUnless(_HAVE_JSONSCHEMA, "jsonschema not installed (pyproject `ci` extra)")

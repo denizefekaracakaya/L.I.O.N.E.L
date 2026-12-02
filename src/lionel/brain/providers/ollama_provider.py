@@ -60,7 +60,7 @@ import httpx
 
 from lionel.brain.cancellation import CancellationRegistry
 
-__all__ = ["OllamaProvider", "OllamaError"]
+__all__ = ["OllamaProvider", "OllamaError", "create"]
 
 _STOP_REASON_MAP = {
     "stop": "end_turn",
@@ -150,6 +150,20 @@ class OllamaProvider:
         if self.model in loaded:
             return {"service": "brain_gateway.ollama", "live": True, "ready": True,
                     "state": "ready", "checked_at": checked_at}
+        # Not resident is two different facts: "will load on first request" and "was
+        # never pulled, so every request will 404". Only /api/tags tells them apart, and
+        # a console that started on the second would fail on the user's first sentence.
+        try:
+            tags = self._client.get(f"{self.base_url}/api/tags", timeout=5.0)
+            tags.raise_for_status()
+            pulled = {m.get("model") or m.get("name") for m in tags.json().get("models", [])}
+        except httpx.HTTPError:
+            pulled = None
+        if pulled is not None and self.model not in pulled:
+            return {"service": "brain_gateway.ollama", "live": True, "ready": False,
+                    "state": "error", "checked_at": checked_at,
+                    "degraded_reason": f"{self.model!r} is not pulled — run: ollama pull "
+                                       f"{self.model}"}
         # Ollama has no "actively loading right now" signal distinct from "not loaded
         # yet" through a plain GET — a request for an unloaded model triggers a load on
         # demand. "loading" is the honest label for "alive, model not resident," even
@@ -243,8 +257,14 @@ class OllamaProvider:
             messages.append({"role": "system", "content": system})
         messages.extend(_translate_message(m) for m in request["messages"])
 
+        # `think: False` — `capabilities()` declares `extended_thinking: False`, and on a
+        # hybrid-reasoning model (qwen3, qwen3.5) leaving it unset means the model DOES
+        # think: hundreds of tokens into `message.thinking`, which this adapter never
+        # surfaces, before the first `text_delta`. Measured on the host 2026-12-02: the
+        # declared capability and the wire behaviour disagreed until this line. A model
+        # with no thinking support accepts `false` as a no-op (qwen2.5-coder, same day).
         payload: dict[str, Any] = {
-            "model": self.model, "messages": messages, "stream": True,
+            "model": self.model, "messages": messages, "stream": True, "think": False,
         }
 
         tools = request.get("tools") or []
@@ -255,15 +275,26 @@ class OllamaProvider:
         if response_schema is not None:
             payload["format"] = response_schema
 
-        options: dict[str, Any] = {}
+        # `num_ctx` is always sent. Without it Ollama sizes the window itself, and
+        # `capabilities().max_context_tokens` would state a number the server is not
+        # actually using — every prompt the gateway budgets against it mis-sized.
+        options: dict[str, Any] = {"num_ctx": self.max_context_tokens}
         if request.get("max_output_tokens") is not None:
             options["num_predict"] = request["max_output_tokens"]
         if request.get("temperature") is not None:
             options["temperature"] = request["temperature"]
-        if options:
-            payload["options"] = options
+        payload["options"] = options
 
         return payload
+
+
+def create(settings: Mapping[str, Any], *,
+           cancellation_registry: Optional[CancellationRegistry] = None) -> OllamaProvider:
+    """`lionel.brain.factory`'s entry point. Settings keys: `model` (required),
+    `max_context_tokens` (required), `base_url` (default `http://localhost:11434`)."""
+    return OllamaProvider(settings.get("base_url") or "http://localhost:11434",
+                          settings["model"], int(settings["max_context_tokens"]),
+                          cancellation_registry=cancellation_registry)
 
 
 def _translate_message(message: Mapping[str, Any]) -> dict[str, Any]:
