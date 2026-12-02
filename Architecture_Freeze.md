@@ -64,6 +64,12 @@
 
 ## 1. Architecture version
 
+**1.25.1** — PATCH over 1.25.0: the project root moved from `C:\Users\deniz\Projects\` to
+`D:\Projects\L.I.O.N.E.L`. ADR-0002 gains its second Erratum; `config/lionel.toml`,
+`config/capabilities.registry.json` and the registry schema's illustrative example are
+repointed in the same commit. No ADR added, no decision changed, nothing added to a gate's
+scope — a correction of values that became false, which §1 defines as PATCH. §9.34.
+
 **1.25.0** — MINOR over 1.24.0: `artifacts.lock.yaml` gains a 14th entry
 (`eval_golden_read_a_file_ollama`), executing ADR-0041's own decision that a golden case
 is a pinned artifact. No new ADR, no decision changed — MINOR rather than PATCH because
@@ -213,12 +219,12 @@ Deterministic SHA-256 over the architecture-defining set — sorted paths, path 
 file bytes, grouped, then the group digests concatenated and hashed.
 
 ```
-ARCHITECTURE CHECKSUM                                          architecture 1.25.0
-sha256:c39f03c26cf11a2fa281a36c51374f96e8a78ca8811b16917b0d0824dcfe93f9
+ARCHITECTURE CHECKSUM                                          architecture 1.25.1
+sha256:d80c9284cdaab78c5063ca9547fe7fe64b5f471a8af7ebd0dceab197771488dd
 
-  ADRs         41 files   sha256:9530bc0283795aef158f417304551ba5…
-  contracts    31 files   sha256:87bba7412e01f620f1e78be02ad9ffc0…
-  policy        8 files   sha256:80090303ede6698ae72547b29b33bbf2…
+  ADRs         41 files   sha256:37f9cb81f6957db97052f5901c6315fd…
+  contracts    31 files   sha256:a4bca1a6d246377041ac88fed95abbca…
+  policy        8 files   sha256:c1cd30b46d52dc4f4b0536af520c44d9…
   artifacts     1 file    sha256:6c53abeb2fc2f9912c5a4c400e1805ad…
   plan          1 file    sha256:289414e330c4a752c747e0eb7346609e…
 
@@ -228,6 +234,8 @@ sha256:c39f03c26cf11a2fa281a36c51374f96e8a78ca8811b16917b0d0824dcfe93f9
 Superseded values, kept so the earlier tags stay verifiable:
 
 ```
+architecture 1.25.0  sha256:c39f03c26cf11a2fa281a36c51374f96e8a78ca8811b16917b0d0824dcfe93f9
+                     82 files — ADRs 41 · contracts 31 · policy 8 · artifacts 1 · plan 1
 architecture 1.24.0  sha256:7bfea37e55582e51839da546bd1269fa2431aca40e98d9582ac338b73e712c43
                      82 files — ADRs 41 · contracts 31 · policy 8 · artifacts 1 · plan 1
 architecture 1.23.0  sha256:853dc1c8d3dd01df583bfcd4fb7233877f4a1bcff25ceb83b116c7f35ec104fa
@@ -2120,6 +2128,28 @@ present in this environment; and wiring `evals/harness/run.py` into `ci.yml`, de
 deferred again — one recorded case against one provider is not the two-provider agreement
 `ADR-0041` calls for, and a CI job asserting equivalence it cannot yet check would be
 exactly the `l0-conformance` hollow-gate shape §9.32's own history warns against repeating.
+
+### 9.34 Version 1.25.1 — the root moves to `D:`, and both declaring files move with it
+
+Efe moved the checkout to `D:\Projects\L.I.O.N.E.L` on 2026-12-02: `C:` had ~22 GB free,
+`D:` ~1.2 TB, and the brain models were already on `D:` (`OLLAMA_MODELS=D:\Ollama\Models`).
+The same day, `python -m lionel chat` became the first end-to-end way to talk to the
+system — `qwen3.5:4b` via Ollama, measured on the host as the only candidate fully
+GPU-resident on the 6 GB card (see the commit before this one; nothing in the checksum set).
+
+What moved the checksum, all in one commit so §9.11's failure — two declaring files, one
+corrected — cannot recur: ADR-0002's second Erratum (quoting the first Erratum's
+correcting sentence verbatim, per ADR-0029 rule 2), `config/lionel.toml` `[project] root`,
+`config/capabilities.registry.json`'s `filesystem` root, and the registry schema's example.
+`scripts/check_env.sh` run from `D:` reports both declared host paths `ok … this repo`;
+the console, run from `D:`, lists `config/` through the filesystem capability and does not
+reach `C:/Windows/…/hosts`.
+
+PATCH by §1: values corrected, nothing decided. Checksum sha256:d80c9284cdaa…, 82 files.
+
+**Not moved:** the old checkout at `C:\Users\deniz\Projects\L.I.O.N.E.L` is left in place
+for Efe to delete; its config now names a root that is not itself, which `check_env.sh`
+reports if it is ever run there.
 
 ---
 

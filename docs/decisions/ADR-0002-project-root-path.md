@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Accepted** — carried forward from MASTER_PLAN v1.0. See the Erratum of 2026-08-25: the root is now `Projects/`, not `Desktop/` |
+| Status | **Accepted** — carried forward from MASTER_PLAN v1.0. See the Errata of 2026-08-25 (`Desktop/` → `Projects/`) and 2026-12-02: the root is now `D:\Projects\L.I.O.N.E.L` |
 | Date | 2026-08-01 |
 | Phase | 0 |
 
@@ -90,3 +90,32 @@ clause below is unchanged and still owed: it needs `--live`.
 say `Desktop`. Both are frozen historical records preserved verbatim by decision
 (`markdown.exempt_reasons`), and editing them to agree with the present would destroy
 the thing they exist to be.
+
+## Erratum — 2026-12-02: the root moved to the `D:` drive
+
+The 2026-08-25 Erratum above names a directory that is no longer the checkout. Its
+correcting sentence, quoted verbatim:
+
+> **Read `Projects` for `Desktop` throughout: the canonical project root is
+> `C:\Users\deniz\Projects\L.I.O.N.E.L`, and in Git Bash
+> `/c/Users/deniz/Projects/L.I.O.N.E.L`.**
+
+**The canonical project root is now `D:\Projects\L.I.O.N.E.L`, and in Git Bash
+`/d/Projects/L.I.O.N.E.L`.** Efe moved it on 2026-12-02: `C:` had ~22 GB free and `D:`
+~1.2 TB, and the local brain models (`OLLAMA_MODELS=D:\Ollama\Models`) were already on
+`D:`. Everything else stands unchanged — one canonical root, forward slashes in config
+values, no environment variable, no module building paths by string concatenation.
+
+**Why an Erratum again, not a supersession.** The reasoning the 2026-08-25 Erratum
+recorded still holds: the decision is the rule *"The directory that actually exists, and
+that tooling has access to,"* and that rule still selects exactly one answer. Only the
+answer moved.
+
+**Changed in the same commit, so the two declaring files cannot diverge** — the failure
+the previous Erratum's *What it cost* paragraph describes: `config/lionel.toml`
+`[project] root`, `config/capabilities.registry.json`'s `filesystem` root, and the
+illustrative example in `contracts/mcp/v1/capabilities-registry.schema.json`.
+`scripts/check_env.sh` re-verified the host paths on `D:` before the commit.
+
+**Not corrected, deliberately.** `Architecture_Freeze.md` §9 entries that quote the old
+path describe what was true when they were written, and stay as written.
