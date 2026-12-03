@@ -237,7 +237,7 @@ class AnthropicProvider:
             elif etype == "content_block_start":
                 block = event.content_block
                 if block.type == "tool_use":
-                    tool_blocks[event.index] = {"call_id": block.id, "name": block.name,
+                    tool_blocks[event.index] = {"call_id": block.id, "name": _spec_name(block.name),
                                                 "name_sent": False}
 
             elif etype == "content_block_delta":
@@ -320,6 +320,29 @@ class AnthropicProvider:
         return kwargs
 
 
+def create(settings: Mapping[str, Any], *,
+           cancellation_registry: Optional[CancellationRegistry] = None) -> AnthropicProvider:
+    """`lionel.brain.factory`'s entry point. Settings keys: `model` and `max_context_tokens`
+    (required), `max_output_tokens` (default 1024). The credential is never a setting: it is
+    resolved from `secret://env/ANTHROPIC_API_KEY` (ADR-0015)."""
+    from lionel.secrets import SecretResolver
+    key = SecretResolver().resolve("secret://env/ANTHROPIC_API_KEY")
+    return AnthropicProvider(key.reveal(), settings["model"],
+                             int(settings["max_context_tokens"]),
+                             int(settings.get("max_output_tokens") or 1024),
+                             cancellation_registry=cancellation_registry)
+
+
+# The API accepts [a-zA-Z0-9_-] in a tool name and ToolSpec requires a dot. A ToolSpec name
+# never contains a hyphen, so swapping the two loses nothing.
+def _wire_name(name: str) -> str:
+    return name.replace(".", "-")
+
+
+def _spec_name(name: str) -> str:
+    return name.replace("-", ".")
+
+
 def _annotate(text: str, trust: Optional[str]) -> str:
     if trust not in _ANNOTATE_BELOW:
         return text
@@ -349,7 +372,7 @@ def _translate_message(message: Mapping[str, Any]) -> dict[str, Any]:
                                                               block.get("trust"))})
         elif btype == "tool_use":
             blocks.append({"type": "tool_use", "id": block["call_id"],
-                           "name": block["name"], "input": block.get("input", {})})
+                           "name": _wire_name(block["name"]), "input": block.get("input", {})})
         elif btype == "tool_result":
             blocks.append({"type": "tool_result", "tool_use_id": block["call_id"],
                            "content": block.get("text", "")})
@@ -365,7 +388,7 @@ def _translate_message(message: Mapping[str, Any]) -> dict[str, Any]:
 
 def _translate_tool(tool: Mapping[str, Any]) -> dict[str, Any]:
     return {
-        "name": tool["name"],
+        "name": _wire_name(tool["name"]),
         "description": tool["description"],
         "input_schema": tool["input_schema"],
     }

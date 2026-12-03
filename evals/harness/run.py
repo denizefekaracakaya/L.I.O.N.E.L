@@ -2,6 +2,10 @@
 """`evals/harness/run.py` — replay every golden case against `anthropic` and `ollama`.
 
     python3 evals/harness/run.py
+    python3 evals/harness/run.py --live anthropic --model <model id>
+
+`--live` calls the real provider, records what it answered, then replays. It is opt-in, runs
+on the host and never in CI. Without `ANTHROPIC_API_KEY` it records nothing and says so.
 
 Reads `evals/golden/<case_id>/case.json` plus any `<provider>.json` recorded transcript
 sitting beside it (`evals/harness`'s own module docstring explains the recording format
@@ -24,6 +28,7 @@ EXIT CODES ARE THE SAME CONTRACT AS EVERYWHERE ELSE
 """
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -31,7 +36,27 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
-from evals.harness import CaseResult, GOLDEN_DIR, run_suite  # noqa: E402
+from evals.harness import (  # noqa: E402
+    CaseResult, GOLDEN_DIR, load_case, record_response, run_suite)
+
+
+def record_live(provider, name: str, golden_dir: Path = GOLDEN_DIR) -> list[str]:
+    """Record every case `provider` answered. An answer carrying an error is not recorded:
+    a rate limit pinned as a golden transcript would be a regression gate against nothing."""
+    from lionel.memory.service import new_ulid
+    problems = []
+    for path in sorted(golden_dir.glob("*/case.json")):
+        case = load_case(path.parent)
+        events = list(provider.stream({
+            "request_id": new_ulid(), "turn_id": new_ulid(), "messages": case.messages,
+            "tools": case.tools, "cancellation_token_id": new_ulid(), "deadline_ms": 120_000}))
+        errors = [e["error"]["message"] for e in events if e["type"] == "error"]
+        if errors or not events:
+            problems.append(f"{case.case_id}: {errors[0] if errors else 'no events'}")
+        else:
+            record_response(path.parent, name, events)
+            print(f"  recorded {case.case_id}/{name}.json — add it to artifacts.lock.yaml")
+    return problems
 
 
 def _print_report(results: list[CaseResult]) -> None:
@@ -52,11 +77,32 @@ def _print_report(results: list[CaseResult]) -> None:
          f"{by_status['not_recorded']} not recorded")
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--live", metavar="PROVIDER")
+    parser.add_argument("--model")
+    args = parser.parse_args(argv)
     print()
     print("== golden-transcript replay — ADR-0041's G3 slice (anthropic, ollama)")
     print(f"   golden cases: {GOLDEN_DIR}")
     print()
+
+    if args.live:
+        from lionel.brain.factory import create_provider
+        from lionel.secrets import SecretError
+        if not args.model:
+            parser.error("--live needs --model")
+        try:
+            provider = create_provider(args.live, {"model": args.model,
+                                                   "max_context_tokens": 8192})
+        except SecretError:
+            print(f"  SKIPPED  no credential for {args.live}; nothing was recorded.")
+            return 0
+        problems = record_live(provider, args.live)
+        for problem in problems:
+            print(f"  NOT RECORDED  {problem}")
+        if problems:
+            return 1
 
     try:
         results = run_suite()

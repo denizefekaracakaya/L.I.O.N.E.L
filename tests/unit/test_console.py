@@ -82,7 +82,8 @@ def policy():
 
 def session(provider, tools=None, out=None):
     out = out if out is not None else []
-    return ChatSession(provider, policy(), tools=tools, write=out.append,
+    from tests.unit.test_turn_executor import memory_
+    return ChatSession(provider, policy(), tools=tools, memory=memory_(), write=out.append,
                        now=lambda: datetime(2026, 12, 2, 18, 30))
 
 
@@ -174,7 +175,48 @@ class TestChatSession(unittest.TestCase):
             self.assertTrue(valid(schema, req), req)
 
 
+class TestCommands(unittest.TestCase):
+    def chat(self):
+        from tests.unit.test_turn_executor import memory_
+        return ChatSession(ScriptedProvider(), policy(), memory=memory_())
+
+    def test_remember_list_and_forget(self):
+        s = self.chat()
+        self.assertEqual("Saved.", s.command("/remember Kedimin adı Boncuk."))
+        listed = s.command("/memory")
+        self.assertIn("Kedimin adı Boncuk.", listed)
+        self.assertEqual("Silindi.", s.command("/forget " + listed.split()[0]))
+        self.assertNotIn("Boncuk", s.command("/memory"))
+        self.assertEqual(["memory.remember", "memory.forget"],
+                         [a.tool_name for a in s.policy.audit])
+
+    def test_a_store_failure_is_not_reported_as_done(self):
+        s = self.chat()
+        s.memory.service.backend.upsert = lambda *a: (_ for _ in ()).throw(OSError("down"))
+        self.assertIn("hiçbir şey değişmedi", s.command("/remember Kedimin adı Boncuk."))
+
+    def test_ordinary_text_is_not_a_command(self):
+        self.assertIsNone(self.chat().command("selam"))
+        self.assertIn("Bilinmeyen", self.chat().command("/uç"))
+
+
 class TestMain(unittest.TestCase):
+    def test_a_network_provider_is_refused_at_l0_before_it_is_contacted(self):
+        from unittest import mock
+
+        import lionel.console as console
+
+        class Remote:
+            def capabilities(self):
+                return {"requires_network": True}
+
+            def health(self):
+                raise AssertionError("contacted")
+
+        with mock.patch.object(console, "create_provider", return_value=Remote()), \
+                mock.patch.object(console, "_log_to_file"), mock.patch("sys.stdout"):
+            self.assertEqual(2, console.main(["--provider", "anthropic"]))
+
     def test_unknown_command_is_rejected(self):
         from lionel.__main__ import main
         self.assertEqual(2, main(["fly"]))

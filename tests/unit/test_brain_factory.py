@@ -29,5 +29,12 @@ class TestCreateProvider(unittest.TestCase):
                 create_provider(name, {})
 
 
+class TestOllamaDefaults(unittest.TestCase):
+    def test_the_default_url_skips_the_ipv6_attempt(self):
+        provider = create_provider("ollama", {"model": "m", "max_context_tokens": 1})
+        self.addCleanup(provider.close)
+        self.assertEqual("http://127.0.0.1:11434", provider.base_url)
+
+
 if __name__ == "__main__":
     unittest.main()

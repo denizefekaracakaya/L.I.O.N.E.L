@@ -5,12 +5,28 @@ and designed to work with the network unplugged.
 
 ## Status
 
-**Phase 1 — Host Runtime Skeleton & Control Plane.** Gate G1, open since
-architecture 1.6.0 (2026-08-24). Phase 0 is frozen and signed off; `STRUCT-004`, which
-forbade any runtime code, is lifted but dormant rather than deleted.
+**Phase 3 — Brain Gateway & Provider Abstraction.** Gate G3 is open; what is left is in
+[Phase3_Entry_Checklist.md](Phase3_Entry_Checklist.md).
 
 ADRs and interface contracts land before the code they constrain, and they did: 33 ADRs
 and 30 contracts were frozen before the first line of `src/lionel/` was written.
+
+## Talk to it
+
+```bash
+docker compose up -d qdrant          # persistent memory; chat works without it
+uv run --frozen python -m lionel chat
+```
+
+Needs [Ollama](https://ollama.com) with `qwen3.5:4b` pulled. It can read files in this
+repository and remember what you tell it; it cannot write files or run commands.
+
+| Command | |
+|---|---|
+| `/memory` · `/remember <text>` · `/forget <code>` | See, add and delete what it remembers |
+| `/reset` · `/exit` · Ctrl+C | New conversation · quit · stop the current answer |
+
+Turn records (never their text) are in `logs/lionel.log`.
 
 ## Read these first
 

@@ -210,7 +210,7 @@ class TestRequestTranslation(unittest.TestCase):
             ]},
         ]))
         block = kwargs["messages"][0]["content"][0]
-        self.assertEqual({"type": "tool_use", "id": "call_1", "name": "fs.read",
+        self.assertEqual({"type": "tool_use", "id": "call_1", "name": "fs-read",
                          "input": {"path": "x"}}, block)
 
     def test_external_content_text_is_annotated(self):
@@ -247,7 +247,7 @@ class TestRequestTranslation(unittest.TestCase):
              "input_schema": {"type": "object", "properties": {"path": {"type": "string"}}},
              "side_effect": "read", "trust_required": "any"},
         ]))
-        self.assertEqual([{"name": "fs.read", "description": "read a file",
+        self.assertEqual([{"name": "fs-read", "description": "read a file",
                           "input_schema": {"type": "object",
                                           "properties": {"path": {"type": "string"}}}}],
                          kwargs["tools"])
@@ -513,6 +513,20 @@ class TestOutputsValidateAgainstTheRealContracts(unittest.TestCase):
         self.assertEqual("Sure, one moment.", response["text"])
         self.assertEqual("tool_use", response["stop_reason"])
         self.assertEqual("call_1", response["tool_calls"][0]["call_id"])
+
+
+class TestToolNamesOnTheWire(unittest.TestCase):
+    """The API rejects a dot in a tool name; every ToolSpec has one."""
+
+    def test_every_outgoing_name_is_legal_and_comes_back_unchanged(self):
+        from lionel.brain.providers import anthropic_provider as ap
+        name = "filesystem.read_text_file"
+        tool = ap._translate_tool({"name": name, "description": "d", "input_schema": {}})
+        msg = ap._translate_message({"role": "assistant", "content": [
+            {"type": "tool_use", "call_id": "c", "name": name, "input": {}}]})
+        for wire in (tool["name"], msg["content"][0]["name"]):
+            self.assertRegex(wire, r"^[a-zA-Z0-9_-]{1,64}$")
+            self.assertEqual(name, ap._spec_name(wire))
 
 
 if __name__ == "__main__":

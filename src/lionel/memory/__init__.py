@@ -36,6 +36,7 @@ THE PIN IS AN ASSERTION, NOT A SENTENCE
 """
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -186,6 +187,10 @@ class VectorBackend(Protocol):
     def search(self, collection: str, vector: Iterable[float], *,
                limit: int = 10) -> list[MemoryRecord]: ...
 
+    def scan(self, collection: str) -> list[MemoryRecord]:
+        """Every record, vectors included. How a restarted service gets its memory back."""
+        ...
+
     def delete(self, collection: str, ids: Iterable[str]) -> int: ...
 
     def count(self, collection: str) -> int: ...
@@ -222,11 +227,16 @@ class FastEmbedEmbedder:
                 f"silently returns nothing is indistinguishable from having no memories."
             ) from None
         try:
-            self._model = TextEmbedding(model_name=self.spec.name)
+            # fastembed's default cache is the system temp directory. A temp cleanup would
+            # then cost the offline guarantee its embedding model (ADR-0007).
+            self._model = TextEmbedding(
+                model_name=self.spec.name,
+                cache_dir=os.environ.get("FASTEMBED_CACHE_PATH")
+                or str(ROOT / "models" / "fastembed"))
         except Exception as e:
             raise EmbeddingUnavailable(
                 f"fastembed could not load {self.spec.name!r}: {type(e).__name__}: {e}. "
-                f"The model is fetched on first use and cached outside this repository, so "
+                f"The model is fetched on first use and cached under models/ (gitignored), so "
                 f"a cold cache with no network fails here. Prime it while online; the "
                 f"offline guarantee in ADR-0007 covers the ordinary path, not the first one."
             ) from None
@@ -314,7 +324,9 @@ class QdrantBackend:
                 f"qdrant-client is not installed ({e}). It is declared in pyproject.toml "
                 f"under ADR-0036; run `uv sync`."
             ) from None
-        self._client = QdrantClient(url=self.url)
+        # The image is pinned by digest and the client by uv.lock, so the version probe answers
+        # a settled question -- and prints over the conversation when the store is down.
+        self._client = QdrantClient(url=self.url, check_compatibility=False)
         return self._client
 
     def ensure_collection(self, name: str, *, dims: int) -> None:
@@ -358,9 +370,25 @@ class QdrantBackend:
             payload = dict(h.payload or {})
             out.append(MemoryRecord(
                 id=uuid_to_ulid(str(h.id)), text=payload.pop("text", ""),
-                vector=(), trust=payload.pop("trust", "untrusted"), payload=payload,
+                vector=(), trust=payload.pop("trust", "external_content"), payload=payload,
             ))
         return out
+
+    def scan(self, collection: str) -> list[MemoryRecord]:
+        out: list[MemoryRecord] = []
+        offset = None
+        while True:
+            points, offset = self.client.scroll(
+                collection_name=collection, limit=256, offset=offset,
+                with_payload=True, with_vectors=True)
+            for p in points:
+                payload = dict(p.payload or {})
+                out.append(MemoryRecord(
+                    id=uuid_to_ulid(str(p.id)), text=payload.pop("text", ""),
+                    vector=tuple(p.vector or ()),
+                    trust=payload.pop("trust", "external_content"), payload=payload))
+            if offset is None:
+                return out
 
     def delete(self, collection: str, ids: Iterable[str]) -> int:
         wanted = list(ids)

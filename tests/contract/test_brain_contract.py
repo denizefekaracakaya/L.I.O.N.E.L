@@ -324,7 +324,7 @@ class TestIdenticalToolSpecProducesAValidNativeSchemaForAllThreeProviders(BrainC
 
         anthropic_native = to_anthropic(tool)
         self.assertEqual({"name", "description", "input_schema"}, set(anthropic_native))
-        self.assertEqual("fs.read", anthropic_native["name"])
+        self.assertEqual("fs-read", anthropic_native["name"])  # the API allows no dot
         self.assertEqual(tool["input_schema"], anthropic_native["input_schema"])
 
         for name, translate in (("ollama", to_ollama), ("llamacpp", to_llamacpp)):

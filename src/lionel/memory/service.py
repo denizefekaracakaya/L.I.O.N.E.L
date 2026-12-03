@@ -36,8 +36,10 @@ from __future__ import annotations
 
 import math
 import os
+import re
 import time
 import tomllib
+import unicodedata
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -58,6 +60,7 @@ __all__ = [
     "StoredRecord",
     "new_ulid",
     "cosine",
+    "fold_text",
 ]
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -98,6 +101,16 @@ def cosine(a: Sequence[float], b: Sequence[float]) -> float:
     if na == 0 or nb == 0:
         return 0.0
     return max(0.0, min(1.0, sum(x * y for x, y in zip(a, b)) / (na * nb)))
+
+
+def fold_text(text: str) -> str:
+    """Lower-cased, unaccented, punctuation to spaces — for comparing words, never to store.
+
+    Both Turkish i's become `i`: `"KAHVEMİ".lower()` is not `"kahvemi"` (ADR-0023).
+    """
+    plain = unicodedata.normalize("NFKD", text.replace("ı", "i").lower())
+    return "".join(c if c.isalnum() else " " for c in plain
+                   if not unicodedata.combining(c))
 
 
 @dataclass(frozen=True)
@@ -229,7 +242,12 @@ class StoredRecord:
 
 # Trust levels, weakest first. `recall` returns the minimum across its results, so the
 # order here is what "minimum" means.
-_TRUST_ORDER = ["external_content", "untrusted", "tool_output", "user_originated", "operator"]
+# The names are contracts/events/v1/trust-context.schema.json's. Until 2026-12-03 this list
+# carried two names the contract does not have and lacked `tool_result`, so ingesting a tool
+# result -- the registry's own declared trust for this capability -- raised.
+_TRUST_ORDER = ["external_content", "tool_result", "user_originated", "operator"]
+
+_NUMBERS = re.compile(r"\d+")
 
 
 class MemoryService:
@@ -265,6 +283,27 @@ class MemoryService:
     def ensure_collections(self) -> None:
         for name in (self.config.durable_collection, self.config.episodic_collection):
             self.backend.ensure_collection(name, dims=self.spec.dims)
+
+    def load(self) -> dict[str, Any]:
+        """Read every stored record back. Call once, after `ensure_collections()`.
+
+        `recall` ranks over `_records`; without this a restarted service holds none of them
+        and answers "no memories" while the store is full. A record that cannot be rebuilt,
+        or was embedded with another model, is skipped and NAMED rather than guessed at.
+        """
+        skipped: list[str] = []
+        for name in (self.config.durable_collection, self.config.episodic_collection):
+            for raw in self.backend.scan(name):
+                try:
+                    rec = self._from_backend_record(raw)
+                    if rec.embedding_model != self.spec.name:
+                        raise ValueError(f"embedded with {rec.embedding_model}")
+                    assert_dimensions(rec.vector, self.spec, where="memory load")
+                except (KeyError, TypeError, ValueError, MemoryConfigurationError):
+                    skipped.append(raw.id)
+                    continue
+                self._records[rec.id] = rec
+        return {"loaded": len(self._records), "skipped": skipped}
 
     # -- ingestion --------------------------------------------------------------------
     def salience(self, text: str, *, kind: str, importance: float, tags: Sequence[str]) -> float:
@@ -316,13 +355,16 @@ class MemoryService:
         assert_dimensions(vector, self.spec, where="memory.remember")
 
         dup = self._duplicate_of(vector, kind=kind)
-        if dup is not None:
+        # "5 Mayıs" and "6 Mayıs" embed almost identically. Different numbers make it a
+        # correction, and folding a correction into the mistake keeps the mistake.
+        corrects = (dup is not None
+                    and _NUMBERS.findall(self._records[dup].text) != _NUMBERS.findall(text))
+        if dup is not None and not corrects:
             # Fold into the existing record rather than storing a rival copy. Importance
             # takes the max: being told something twice is evidence it matters.
             existing = self._records[dup]
-            self._records[dup] = replace(existing,
-                                         importance=max(existing.importance, importance),
-                                         access_count=existing.access_count + 1)
+            self._store(replace(existing, importance=max(existing.importance, importance),
+                                access_count=existing.access_count + 1))
             return {"stored": False, "id": None,
                     "reason": "duplicate_of_existing", "duplicate_of": dup}
 
@@ -337,14 +379,21 @@ class MemoryService:
                         if kind == "episodic" else None),
             language=language, tags=tuple(tags),
         )
-        self._records[rec.id] = rec
-        self.backend.upsert(self.collection_for(kind), [self._as_backend_record(rec)])
+        self._store(rec)
+        if corrects:
+            self._store(replace(self._records[dup], superseded_by=rec.id))
         return {"stored": True, "id": rec.id, "reason": "stored", "duplicate_of": None}
+
+    def _store(self, rec: StoredRecord) -> None:
+        """Backend first: a write the store refused must not be recallable here."""
+        self.backend.upsert(self.collection_for(rec.kind), [self._as_backend_record(rec)])
+        self._records[rec.id] = rec
 
     def _duplicate_of(self, vector: Sequence[float], *, kind: str) -> str | None:
         threshold = self.config.dedup_similarity_threshold
         for rid, rec in self._records.items():
-            if rec.redacted or rec.kind != kind or not rec.vector:
+            if (rec.redacted or rec.superseded_by is not None or rec.kind != kind
+                    or not rec.vector):
                 continue
             if cosine(vector, rec.vector) >= threshold:
                 return rid
@@ -352,9 +401,22 @@ class MemoryService:
 
     @staticmethod
     def _as_backend_record(rec: StoredRecord) -> MemoryRecord:
+        payload = rec.to_contract()
+        for carried_by_the_port in ("id", "text", "trust_level"):
+            del payload[carried_by_the_port]
         return MemoryRecord(id=rec.id, text=rec.text, vector=rec.vector,
-                            trust=rec.trust_level,
-                            payload={"kind": rec.kind, "tags": list(rec.tags)})
+                            trust=rec.trust_level, payload=payload)
+
+    @staticmethod
+    def _from_backend_record(raw: MemoryRecord) -> StoredRecord:
+        p = dict(raw.payload)
+        for key in ("created_at", "last_accessed_at", "expires_at", "redacted_at"):
+            p[key] = None if p.get(key) is None else datetime.fromisoformat(p[key])
+        if p["created_at"] is None or not raw.text or raw.trust not in _TRUST_ORDER:
+            raise ValueError("not a complete memory record")
+        p["tags"] = tuple(p.get("tags") or ())
+        return StoredRecord(id=raw.id, text=raw.text, vector=tuple(raw.vector),
+                            trust_level=raw.trust, **p)
 
     # -- retrieval --------------------------------------------------------------------
     def recall(self, query: str, *, kind: str = "any", limit: int = 8,
@@ -426,6 +488,13 @@ class MemoryService:
             return "operator"
         return min(levels, key=_TRUST_ORDER.index)
 
+    def records(self) -> list[dict[str, Any]]:
+        """Every live record, oldest first. For a person reviewing what is remembered."""
+        now = self.clock()
+        return [r.to_contract() for r in sorted(self._records.values(), key=lambda r: r.id)
+                if not r.redacted and r.superseded_by is None
+                and (r.expires_at is None or r.expires_at > now)]
+
     # -- redaction --------------------------------------------------------------------
     def forget(self, record_id: str, *, reason: str | None = None) -> dict[str, Any]:
         """`memory.forget`. Text cleared, record tombstoned, vector removed.
@@ -438,11 +507,13 @@ class MemoryService:
         if rec is None or rec.redacted:
             return {"redacted": False, "tombstoned": rec is not None}
         now = self.clock()
+        # Store first: tombstoning locally and then failing to delete would report a memory
+        # as forgotten that the next start loads back.
+        self.backend.delete(self.collection_for(rec.kind), [record_id])
         self._records[record_id] = replace(
             rec, text="", vector=(), redacted=True, redacted_at=now,
             provenance={**rec.provenance, "detail": reason} if reason else rec.provenance,
         )
-        self.backend.delete(self.collection_for(rec.kind), [record_id])
         return {"redacted": True, "tombstoned": True}
 
     # -- consolidation ----------------------------------------------------------------
@@ -475,11 +546,9 @@ class MemoryService:
             provenance={"origin": "consolidation",
                         "source_record_ids": [r.id for r in sources]},
         )
-        self._records[durable.id] = durable
-        self.backend.upsert(self.config.durable_collection,
-                            [self._as_backend_record(durable)])
+        self._store(durable)
         for r in sources:
-            self._records[r.id] = replace(r, superseded_by=durable.id)
+            self._store(replace(r, superseded_by=durable.id))
         return {"consolidated": len(sources), "created_durable_ids": [durable.id]}
 
     # -- migration --------------------------------------------------------------------

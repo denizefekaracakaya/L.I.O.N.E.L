@@ -233,5 +233,37 @@ class TestRunSuite(unittest.TestCase):
             self.assertNotIn("llamacpp", {r.provider for r in results})
 
 
+class TestLiveRecording(unittest.TestCase):
+    """`--live`, with a fake provider. Nothing here contacts a real one."""
+
+    def run_with(self, *events):
+        import contextlib
+        import io
+        import shutil
+        import tempfile
+        from evals.harness import GOLDEN_DIR
+        from evals.harness.run import record_live
+
+        class Provider:
+            def stream(self, request):
+                yield from events
+
+        with tempfile.TemporaryDirectory() as tmp:
+            case = Path(tmp) / "read_a_file"
+            case.mkdir()
+            shutil.copy(GOLDEN_DIR / "read_a_file/case.json", case)
+            with contextlib.redirect_stdout(io.StringIO()):
+                problems = record_live(Provider(), "anthropic", Path(tmp))
+            return problems, (case / "anthropic.json").exists()
+
+    def test_an_answer_is_recorded(self):
+        self.assertEqual(([], True), self.run_with({"type": "done", "stop_reason": "end_turn"}))
+
+    def test_an_error_is_not(self):
+        problems, recorded = self.run_with(
+            {"type": "error", "error": {"code": "rate_limited", "message": "slow down"}})
+        self.assertEqual((["read_a_file: slow down"], False), (problems, recorded))
+
+
 if __name__ == "__main__":
     unittest.main()

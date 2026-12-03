@@ -251,6 +251,9 @@ class _FakeBackend:
     def search(self, collection, vector, *, limit=10):
         return list(self.collections.get(collection, {}).values())[:limit]
 
+    def scan(self, collection):
+        return list(self.collections.get(collection, {}).values())
+
     def delete(self, collection, ids):
         c = self.collections.setdefault(collection, {})
         return sum(1 for i in ids if c.pop(i, None) is not None)

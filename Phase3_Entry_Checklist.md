@@ -212,6 +212,12 @@ to agree, so this item stays ◐ until `anthropic` is recorded too.
 2's own decision — `provenance: project-produced`, since there is no upstream to diverge
 from for locally-recorded data. Architecture bumped to 1.25.0 (§9.33).
 
+**Recording the other half is one command, since 2026-12-03:** with `ANTHROPIC_API_KEY` set,
+`python evals/harness/run.py --live anthropic --model <id>`, then an `artifacts.lock.yaml`
+entry for the new file. Without the key it prints `SKIPPED`. Writing it found that
+`AnthropicProvider` sent tool names containing a dot, which the API rejects, so no tool call
+could have worked. Three tests had pinned the dotted form; they now pin the legal one.
+
 **No CI job yet, deliberately, not an oversight.** `ADR-0041` calls for a job that blocks
 merge on a regression; with only one provider recorded for one case, that job would either
 pass trivially or assert an equivalence it cannot yet check — precisely `l0-conformance`'s
@@ -368,6 +374,38 @@ guard cannot drift from the contract it hands its verdict to.
 
 Verified: 23/23 gates · self-test 35/35 · checksum unchanged (`src/lionel/` is not in the
 checksum set) · 256 tests, 1 skipped.
+
+---
+
+## The turn, end to end — 2026-12-03
+
+`TurnExecutor` was a shell and the console ran its own loop. It now runs the turn, and the
+console only reads a line and prints events. `lionel.coordinators` holds the detail.
+
+| | |
+|---|---|
+| `SessionCoordinator.run_turn` | the one entry point. History changes only when a turn completes |
+| `TurnExecutor` | brain call, tool loop, deadline, quota (`QuotaGuard` had no caller before) and a `TurnResult` whose error is one of invalid_input, provider, network, timeout, quota, internal |
+| `ContextAssembler` | memory recall, history window by estimated tokens. Memory down means `degraded`, not failed |
+| `ToolRouter.dispatch` | the only door to a tool, policy first |
+| `lionel.services.memory_service` | `memory.remember` stores the user's own message verbatim; the model picks only whether |
+
+**Persistent memory did not persist.** G2's live clause proved that a point written to Qdrant
+survives a restart. `MemoryService` never read one back, so a restarted service recalled
+nothing. `MemoryService.load()` does, and `tests/unit/test_memory_persistence.py` builds two
+services over one store. The same file pins three more defects: a failed write was still
+recallable, a failed `forget` was reported as done, and a corrected number ("5 Mayıs" to
+"6 Mayıs", similarity 0.96) was folded into the mistake.
+
+**Known limits.**
+
+- The pinned embedding model is English. Turkish recall leans on shared word stems, and an
+  unrelated Turkish memory can reach the prompt. A multilingual model needs an ADR (ADR-0013).
+- A changed word ("Python" to "Rust") keeps both memories, dated; the newer is meant to win.
+- Once a file has been read, the model cannot write memory until `/reset` (ADR-0012).
+  `/remember` still works.
+- Secret detection is a pattern list. It refuses obvious passwords, keys and long numbers.
+- `[brain] fallback_chain` is not followed yet, and daily spend is counted per process.
 
 ---
 

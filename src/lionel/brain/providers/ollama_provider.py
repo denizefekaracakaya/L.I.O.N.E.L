@@ -291,8 +291,11 @@ class OllamaProvider:
 def create(settings: Mapping[str, Any], *,
            cancellation_registry: Optional[CancellationRegistry] = None) -> OllamaProvider:
     """`lionel.brain.factory`'s entry point. Settings keys: `model` (required),
-    `max_context_tokens` (required), `base_url` (default `http://localhost:11434`)."""
-    return OllamaProvider(settings.get("base_url") or "http://localhost:11434",
+    `max_context_tokens` (required), `base_url` (default `http://127.0.0.1:11434`).
+
+    Not `localhost`: Windows tries ::1 first, Ollama listens on IPv4 only, and every new
+    connection then waits about two seconds. Measured on the host 2026-12-03."""
+    return OllamaProvider(settings.get("base_url") or "http://127.0.0.1:11434",
                           settings["model"], int(settings["max_context_tokens"]),
                           cancellation_registry=cancellation_registry)
 
