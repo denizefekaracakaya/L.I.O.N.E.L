@@ -7,9 +7,9 @@ scope, and **Phase 3 (Brain Gateway, G3) is open**. Its DoD is MASTER_PLAN_v2 §
 and `Phase3_Entry_Checklist.md` separates the three clauses blocked on an ADR from the work
 that is permitted without one.
 
-**This repository is an architecture first, and runtime code second.** 41 ADRs, 27
+**This repository is an architecture first, and runtime code second.** 42 ADRs, 27
 JSON Schemas + 3 protobuf contracts, a pinned artifact lock — and a policy pipeline that
-enforces them: 23 gates, 151 rules, 27 CI jobs.
+enforces them: 23 gates, 153 rules, 27 CI jobs.
 
 ---
 
@@ -87,7 +87,7 @@ it — no fixed point to chase. Record it **last**.
 ```bash
 bash ci/run_gates.sh                    # 23/23, 0 broken
 bash ci/run_gates.sh <gate>             # one gate
-bash ci/self_test.sh                    # 35/35 assertions, 23/23 gates covered
+bash ci/self_test.sh                    # 36/36 assertions, 23/23 gates covered
 python3 scripts/architecture_checksum.py --verify
 python3 scripts/generate_ci_docs.py --check
 bash scripts/check_env.sh               # the host, not the repository
@@ -246,7 +246,7 @@ its checks.
 ## Where things are
 
 ```
-docs/decisions/          41 ADRs + README index (ARCH-016 requires the index be complete)
+docs/decisions/          42 ADRs + README index (ARCH-016 requires the index be complete)
 contracts/               27 JSON Schemas + 3 protobuf, 5 planes, MANIFEST.json
 ci/gates/                23 gates + _lib.py (Finding, exit codes) + _checksum.py
 ci/policy/policy.yaml    ALL thresholds, allowlists and registries

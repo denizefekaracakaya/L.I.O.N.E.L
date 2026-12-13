@@ -71,8 +71,12 @@ into the Memory Service on merge so `memory.recall` surfaces them months later.
 | [0039](ADR-0039-brain-contract-coherence.md) | Four brain contracts describe one thing twice, and Phase 3 is the first consumer | Accepted | 3 |
 | [0040](ADR-0040-brain-provider-clients.md) | The three BrainProvider clients | Accepted | 3 |
 | [0041](ADR-0041-transcript-replay-gate.md) | The golden-transcript replay gate, and the phase plan's contradiction about where it lives | Accepted | 3 |
+| [0042](ADR-0042-defer-anthropic-comparison.md) | G3 is measured on local models; the Anthropic comparison moves to G8 | Proposed | 3 |
 
-**0 ADRs pending.** ADR-0040 and ADR-0041 were accepted 2026-09-10, the day they were
+**1 ADR pending.** ADR-0042 was drafted 2026-12-03, after Efe put the Anthropic work on hold.
+It relaxes a G3 clause, so nothing it describes is in the repository until it is accepted.
+
+ADR-0040 and ADR-0041 were accepted 2026-09-10, the day they were
 drafted, and implemented in the same version (architecture 1.23.0). ADR-0040 chose the
 three `BrainProvider` clients — `anthropic>=1.4` and `llama-cpp-python>=0.3.35` as new
 dependencies, `ollama` called over the already-declared `httpx` rather than a second

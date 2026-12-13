@@ -9,7 +9,7 @@ Every rule below is enforced by a gate that runs on every push and every pull re
 
 | | |
 |---|---|
-| Rules | **151** |
+| Rules | **153** |
 | Gates | **23** |
 | Severity | **All rules are blocking.** There is no warnings-only tier |
 | Exit codes | `0` pass · `1` violation · `2` gate itself broken |
@@ -133,8 +133,10 @@ A warning is a rule nobody enforces. Within a few sprints the log is full of the
 | `ART-014` | [meta] drift: declared {m.get('resolved')}/{m.get('unresolved')}, actual {res}/{unres} |
 | `ART-015` | {tiers['D']} tier-D artifacts, policy allows {cfg['max_tier_d']} |
 | `ART-016` | an English-only `.en` whisper model is pinned |
+| `ART-017` | `{name}` is project-produced but has no verifiable `sha256` |
+| `ART-018` | `{name}` does not match its pin: `{a.get('path')}` hashes to {actual}, the lockfile says {want} |
 
-**17 rules.**
+**19 rules.**
 
 ## `docker-digests` — Docker image digest pinning
 
@@ -471,7 +473,7 @@ Both exclusions narrow *where* a rule applies, never *what* it forbids.
 
 ## Proving the gates bite
 
-`bash ci/self_test.sh` plants a known violation for 35 cases and asserts each is rejected, then verifies its own cleanup.
+`bash ci/self_test.sh` plants a known violation for 36 cases and asserts each is rejected, then verifies its own cleanup.
 
 | Planted | Gate | Rule |
 |---|---|---|
@@ -500,6 +502,7 @@ Both exclusions narrow *where* a rule applies, never *what* it forbids.
 | a usage StreamEvent example the schema no longer describes | `jsonschema` | JSON-004 |
 | a .proto that does not compile | `protobuf` | PROTO-001 |
 | an unresolved artifact in the lockfile | `artifacts` | ART-000 |
+| a golden recording that no longer matches its pin | `artifacts` | ART-018 |
 | a tagged image with no digest | `docker-digests` | DOCKER-006 |
 | a licence that is on no allowlist | `licenses` | LIC-004 |
 | a dependency with no version bound | `dependencies` | DEP-001 |
@@ -511,7 +514,7 @@ Both exclusions narrow *where* a rule applies, never *what* it forbids.
 | a quoted config block that differs from the file by one line | `doc-quotes` | QUOTE-001 |
 | a forbidden package installed transitively | `dependencies` | DEP-003 |
 
-**35/35 caught.** A gate that has never rejected anything is unproven, however carefully it was written.
+**36/36 caught.** A gate that has never rejected anything is unproven, however carefully it was written.
 
 ---
 

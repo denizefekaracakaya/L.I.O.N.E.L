@@ -54,8 +54,9 @@ def record_live(provider, name: str, golden_dir: Path = GOLDEN_DIR) -> list[str]
         if errors or not events:
             problems.append(f"{case.case_id}: {errors[0] if errors else 'no events'}")
         else:
-            record_response(path.parent, name, events)
-            print(f"  recorded {case.case_id}/{name}.json — add it to artifacts.lock.yaml")
+            digest = record_response(path.parent, name, events)
+            print(f"  recorded {case.case_id}/{name}.json — add it to artifacts.lock.yaml "
+                  f"with sha256: {digest}")
     return problems
 
 

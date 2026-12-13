@@ -47,7 +47,7 @@ meta:
   schema_version: 3
   format: yaml
   supersedes: artifacts.lock.toml
-  updated: "2026-09-17"
+  updated: "2026-12-06"
   retrieval_date: "2026-08-02"
   resolved: 14
   unresolved: 0
@@ -481,7 +481,7 @@ source:
     ollama_version: "0.34.1"
     recorded: "2026-09-17"
     license: project-owned
-    sha256: 6663f4e53b2c206eb76b5ca2c7a395023b554531004a4edc7dedbe24c390e9df
+    sha256: 8bc776d75706c672893ed1e24485afab01bfd1c92e0efe0e800482d6f05a3d49
     verification:
       tier: A
       provenance: project-produced
@@ -502,3 +502,13 @@ source:
       ANTHROPIC_API_KEY was available in the recording session. `case.json` and
       `anthropic.json`'s absence is tracked by `evals/harness`'s own `not_recorded`
       status, not by this lockfile; this entry pins only what has actually been recorded.
+    resolution_history: >-
+      Re-pinned 2026-12-06 from 6663f4e53b2c206eb76b5ca2c7a395023b554531004a4edc7dedbe24c390e9df
+      to the bytes git stores. The original pin hashed the Windows working copy, which
+      record_response() had written with Path.write_text and therefore CRLF line endings
+      (749 bytes). git normalised it to LF on commit (.gitattributes: *.json text eol=lf), so
+      the committed blob, and every checkout of it, is 715 bytes with a different SHA-256.
+      The recorded content is unchanged: the two differ only in line endings, and the
+      canonical serializer (evals.harness.serialize_recording) reproduces the committed bytes
+      exactly. Nothing noticed for eleven weeks because the artifacts gate checked only the
+      pin's format; ART-018 now hashes the file.

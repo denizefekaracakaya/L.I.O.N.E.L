@@ -8,11 +8,11 @@
 | | |
 |---|---|
 | Gates | **23** |
-| Rules | **151** |
+| Rules | **153** |
 | Workflow jobs | **27** |
 | Current state | **all gates pass · 0 broken** |
 | Runner | `bash ci/run_gates.sh [gate]` |
-| Self-test | `bash ci/self_test.sh` — 35/35 planted violations caught |
+| Self-test | `bash ci/self_test.sh` — 36/36 planted violations caught |
 | Runtime code | **23 files** under `src/lionel/` |
 
 ---
@@ -28,7 +28,7 @@ Every gate is a standalone script. None depends on another, so a failure never c
 | 3 | [`contracts`](ci/gates/gate_contracts.py) | ADR-0003, ADR-0009 | 10 |
 | 4 | [`jsonschema`](ci/gates/gate_jsonschema.py) | ADR-0027 | 6 |
 | 5 | [`protobuf`](ci/gates/gate_protobuf.py) | ADR-0028, ADR-0006 | 4 |
-| 6 | [`artifacts`](ci/gates/gate_artifacts.py) | ADR-0013 | 17 |
+| 6 | [`artifacts`](ci/gates/gate_artifacts.py) | ADR-0013 | 19 |
 | 7 | [`docker-digests`](ci/gates/gate_docker_digests.py) | ADR-0013, ADR-0020 | 5 |
 | 8 | [`no-latest`](ci/gates/gate_no_latest.py) | ADR-0013 | 1 |
 | 9 | [`no-pending`](ci/gates/gate_no_pending.py) | ADR-0013 | 1 |
@@ -104,7 +104,7 @@ Which decisions have an executable test, and which do not.
 | Job | Type | Notes |
 |---|---|---|
 | 23 policy gates | one per gate | **No `needs:` between them.** Independent by design |
-| `gate-self-test` | meta | Plants 35 known violations, asserts each is caught |
+| `gate-self-test` | meta | Plants 36 known violations, asserts each is caught |
 | `l0-conformance` | blocking | `needs: [structure, contracts, architecture]`. ADR-0007 |
 | `checksum` · `generated-docs` · `gate-coverage` | **meta** | Check the pipeline, not the repository. ADR-0030 |
 | `windows-policy-gates` | platform | `windows-latest` under Git Bash. ADR-0002, ADR-0014 |
@@ -153,6 +153,7 @@ A gate that passes a clean repository but would miss a real violation is decorat
 | a usage StreamEvent example the schema no longer describes | `jsonschema` | JSON-004 |
 | a .proto that does not compile | `protobuf` | PROTO-001 |
 | an unresolved artifact in the lockfile | `artifacts` | ART-000 |
+| a golden recording that no longer matches its pin | `artifacts` | ART-018 |
 | a tagged image with no digest | `docker-digests` | DOCKER-006 |
 | a licence that is on no allowlist | `licenses` | LIC-004 |
 | a dependency with no version bound | `dependencies` | DEP-001 |
@@ -164,7 +165,7 @@ A gate that passes a clean repository but would miss a real violation is decorat
 | a quoted config block that differs from the file by one line | `doc-quotes` | QUOTE-001 |
 | a forbidden package installed transitively | `dependencies` | DEP-003 |
 
-**35/35 caught.**
+**36/36 caught.**
 
 ---
 

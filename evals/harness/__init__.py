@@ -72,6 +72,7 @@ __all__ = [
     "record_response",
     "replay_case",
     "run_suite",
+    "serialize_recording",
     "tool_calls_equivalent",
 ]
 
@@ -148,14 +149,36 @@ def load_recorded_response(case_dir: Path, provider: str) -> Optional[list[dict[
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def record_response(case_dir: Path, provider: str, events: list[dict[str, Any]]) -> None:
-    """Write what `--live` produced. Called by the recording step, never by the default
-    replay path — `evals/golden/` only grows through this, deliberately, so a case
-    directory's presence always means "recorded," never "fabricated to make CI green."
+def serialize_recording(events: list[dict[str, Any]]) -> bytes:
+    """The canonical bytes of a recording: UTF-8, two-space indent, LF line endings, one
+    trailing newline. Key order is the order the provider emitted, so a recording made
+    before this function existed re-serializes to the same bytes git already stores.
+
+    These bytes, not a text-mode write of them, are what gets hashed and pinned. The first
+    real recording (2026-09-17) was written with `Path.write_text`, which on Windows turns
+    every `\\n` into `\\r\\n`. Its pin in `artifacts.lock.yaml` hashed those CRLF bytes,
+    git normalised the file to LF on commit (`.gitattributes`: `*.json text eol=lf`), and
+    the pin described a file no checkout would ever produce.
     """
+    text = json.dumps(events, indent=2, ensure_ascii=False, separators=(",", ": ")) + "\n"
+    return text.encode("utf-8")
+
+
+def record_response(case_dir: Path, provider: str, events: list[dict[str, Any]]) -> str:
+    """Write what `--live` produced and return the SHA-256 of the bytes written — the value
+    `artifacts.lock.yaml` pins. Called by the recording step, never by the default replay
+    path — `evals/golden/` only grows through this, deliberately, so a case directory's
+    presence always means "recorded," never "fabricated to make CI green."
+
+    `write_bytes`, never `write_text`: a text-mode write lets the platform choose the line
+    ending, and the hash must describe exactly what git will store.
+    """
+    import hashlib
+
+    data = serialize_recording(events)
     path = case_dir / f"{provider}.json"
-    path.write_text(json.dumps(events, indent=2, ensure_ascii=False) + "\n",
-                    encoding="utf-8")
+    path.write_bytes(data)
+    return hashlib.sha256(data).hexdigest()
 
 
 def replay_case(case: GoldenCase, provider: str, case_dir: Path) -> CaseResult:
