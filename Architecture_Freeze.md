@@ -2,19 +2,19 @@
 
 | | |
 |---|---|
-| Architecture version | **1.24.0** |
+| Architecture version | **1.26.0** |
 | Freeze date | **2026-08-10** |
-| Tag | **`architecture-1.24.0`** |
+| Tag | `architecture-1.21.0` is the latest. Later versions are not tagged yet |
 | Status | **FROZEN** — G2 signed 2026-09-02, Phase 3 open, ADR-0039 in force; the freeze governs the architecture, not the code written against it |
-| Previous versions | **1.23.0**, **1.22.0**, **1.21.0**, **1.20.0**, **1.19.0**, **1.18.0**, **1.17.1**, **1.17.0**, **1.16.0**, **1.15.0**, **1.14.0**, **1.13.0**, **1.12.1**, **1.12.0**, **1.11.0**, **1.10.0**, **1.9.1**, **1.9.0**, **1.8.0**, **1.7.0**, **1.6.0**, **1.5.0**, **1.4.0**, **1.3.0**, **1.2.0**, **1.1.1**, **1.1.0**, **1.0.0** — all tagged, all unchanged and still valid |
-| Governance | **0 ADRs pending.** ADR-0040 and ADR-0041 accepted 2026-09-10 and in force |
+| Previous versions | **1.25.1**, **1.25.0**, **1.24.0**, **1.23.0**, **1.22.0**, **1.21.0**, **1.20.0**, **1.19.0**, **1.18.0**, **1.17.1**, **1.17.0**, **1.16.0**, **1.15.0**, **1.14.0**, **1.13.0**, **1.12.1**, **1.12.0**, **1.11.0**, **1.10.0**, **1.9.1**, **1.9.0**, **1.8.0**, **1.7.0**, **1.6.0**, **1.5.0**, **1.4.0**, **1.3.0**, **1.2.0**, **1.1.1**, **1.1.0**, **1.0.0** — tagged up to 1.21.0, all unchanged and still valid |
+| Governance | **1 ADR pending:** ADR-0042, awaiting Efe. ADR-0040 and ADR-0041 accepted 2026-09-10 and in force |
 
 > **In force.** 1.1.0 is additive: it adds three decisions and three gates, and changes no
 > decision already in force. `architecture-1.0.0` is untouched and remains a valid freeze of
 > what it froze. **Clone the tag, not a commit** — §8.3 explains why that distinction
 > matters here.
 >
-> **All 41 ADRs are in force.** ADR-0040 and ADR-0041 (2026-09-10) were accepted the same
+> **ADR-0001 to ADR-0041 are in force.** ADR-0042 is `Proposed` (§9.35). ADR-0040 and ADR-0041 (2026-09-10) were accepted the same
 > day they were drafted: `anthropic` and `llama-cpp-python` join `pyproject.toml`, `ollama`
 > stays on `httpx`, the `cl` preflight row moves `G6` → `G3`, and `MASTER_PLAN_v2.md`'s
 > `evals/` line now names both arrival dates. Both Erratums are honest that the provider
@@ -63,6 +63,11 @@
 ---
 
 ## 1. Architecture version
+
+**1.26.0** — MINOR over 1.25.1: ADR-0042 added, `Proposed`, with `adr.expected_count`
+41→42; and the golden recording's pin in `artifacts.lock.yaml` corrected to the bytes git
+stores, which on its own would be PATCH. One rebaseline, recorded once. No decision in force
+changed, and ADR-0042 is not accepted: accepting it would be MAJOR. §9.35.
 
 **1.25.1** — PATCH over 1.25.0: the project root moved from `C:\Users\deniz\Projects\` to
 `D:\Projects\L.I.O.N.E.L`. ADR-0002 gains its second Erratum; `config/lionel.toml`,
@@ -219,21 +224,23 @@ Deterministic SHA-256 over the architecture-defining set — sorted paths, path 
 file bytes, grouped, then the group digests concatenated and hashed.
 
 ```
-ARCHITECTURE CHECKSUM                                          architecture 1.25.1
-sha256:d80c9284cdaab78c5063ca9547fe7fe64b5f471a8af7ebd0dceab197771488dd
+ARCHITECTURE CHECKSUM                                          architecture 1.26.0
+sha256:e9ac5139e5d41ee3a23b7ed33a6a3bc35eefeaa9fb3c45eb8f763748fcc38fe4
 
-  ADRs         41 files   sha256:37f9cb81f6957db97052f5901c6315fd…
+  ADRs         42 files   sha256:777c703891ffdb8e155b66c64b00d2d6…
   contracts    31 files   sha256:a4bca1a6d246377041ac88fed95abbca…
-  policy        8 files   sha256:c1cd30b46d52dc4f4b0536af520c44d9…
-  artifacts     1 file    sha256:6c53abeb2fc2f9912c5a4c400e1805ad…
+  policy        8 files   sha256:eed57923f81da70a339d6e4a77b7af7c…
+  artifacts     1 file    sha256:3129fde4867978683b4a10fc9a1b66c7…
   plan          1 file    sha256:289414e330c4a752c747e0eb7346609e…
 
-  82 files hashed
+  83 files hashed
 ```
 
 Superseded values, kept so the earlier tags stay verifiable:
 
 ```
+architecture 1.25.1  sha256:d80c9284cdaab78c5063ca9547fe7fe64b5f471a8af7ebd0dceab197771488dd
+                     82 files — ADRs 41 · contracts 31 · policy 8 · artifacts 1 · plan 1
 architecture 1.25.0  sha256:c39f03c26cf11a2fa281a36c51374f96e8a78ca8811b16917b0d0824dcfe93f9
                      82 files — ADRs 41 · contracts 31 · policy 8 · artifacts 1 · plan 1
 architecture 1.24.0  sha256:7bfea37e55582e51839da546bd1269fa2431aca40e98d9582ac338b73e712c43
@@ -350,7 +357,7 @@ The following are **frozen** at version 1.0.0. Changing any of them requires an 
 
 | Element | Frozen state |
 |---|---|
-| **Architecture decisions** | **41 ADRs, 0001–0041** — all in force, **0 ADRs pending** |
+| **Architecture decisions** | **42 ADRs, 0001–0042** — 0001 to 0041 in force, **1 ADR pending** |
 | **Contracts** | Contract set 1.1.0 — 27 JSON Schemas + 3 protobuf, 5 planes |
 | **Capability registry** | 5 capabilities, each declaring `requires_network`, `offline_allowed`, `owner`, `phase`, `trust_level` |
 | **Artifact lock** | 13 artifacts, all RESOLVED, tiers A=8 B=2 C=2 D=1 |
@@ -358,7 +365,7 @@ The following are **frozen** at version 1.0.0. Changing any of them requires an 
 | **Trust model** | 4 levels, monotonically non-increasing within a turn (ADR-0012) |
 | **Plane separation** | MCP = control, gRPC = data; no PCM on the control plane (ADR-0006) |
 | **Policy** | `ci/policy/policy.yaml` — 21 configuration sections (`doc_quotes` added at 1.12.0), and the count is now measured by `doc-claims` |
-| **CI gates** | **23 gates, 151 rules, 27 workflow jobs** — 18 checking the repository, 5 checking the pipeline (ADR-0030, ADR-0033, ADR-0035). Self-test 35/35, gate coverage 23/23 |
+| **CI gates** | **23 gates, 153 rules, 27 workflow jobs** — 18 checking the repository, 5 checking the pipeline (ADR-0030, ADR-0033, ADR-0035). Self-test 36/36, gate coverage 23/23 |
 | **Phase plan** | MASTER_PLAN_v2 — 11 gated phases, G0–G10 |
 
 ---
@@ -2150,6 +2157,48 @@ PATCH by §1: values corrected, nothing decided. Checksum sha256:d80c9284cdaa…
 **Not moved:** the old checkout at `C:\Users\deniz\Projects\L.I.O.N.E.L` is left in place
 for Efe to delete; its config now names a root that is not itself, which `check_env.sh`
 reports if it is ever run there.
+
+---
+
+### 9.35 Version 1.26.0 — ADR-0042 proposed: G3 without Anthropic
+
+Efe put the Anthropic work on hold on 2026-12-03. G3's definition of done needs it, so Phase 4
+could not open. ADR-0042 proposes judging G3 on `ollama` and moving the Anthropic half to G8.
+ADR-0041 had rejected that deferral, and ADR-0042 answers its reason rather than passing over it.
+
+ADR-0042 is added as `Proposed`, with its index entry and the counts that mention it.
+`adr.expected_count` goes 41→42: `gate_adr` counts every `ADR-*.md` file whatever its status,
+so the value must follow the file. That is the same bookkeeping 1.20.0 did for ADR-0039. The
+plan, ADR-0001 and ADR-0041 are untouched until acceptance.
+
+**The golden pin is corrected in the same version.** `eval_golden_read_a_file_ollama` was
+pinned at 1.25.0 to `6663f4e5…e9df`, the SHA-256 of a Windows working copy with CRLF line
+endings (749 bytes). git stores the file with LF, and every checkout is 715 bytes hashing to
+`8bc776d75706c672893ed1e24485afab01bfd1c92e0efe0e800482d6f05a3d49`. Only the line endings
+differed. The lock now pins those bytes and says why in `resolution_history`. Outside the
+checksum set, the cause and the gap were closed too: `record_response()` writes the canonical
+bytes of `serialize_recording()` (UTF-8, LF) with `write_bytes` and returns their hash, and
+`gate_artifacts` gains `ART-017` and `ART-018`, which open every `RESOLVED` `project-produced`
+file and compare its SHA-256 with the pin. They apply ADR-0013's existing VERIFY and fail-closed
+provisions, so they need no ADR (§4 item 3). `ci/self_test.sh` gains a planted violation for
+`ART-018`, which is why the counts are now 153 rules and 36/36. Upstream artifacts are still
+checked for format only.
+
+MINOR by §1: the ADR is MINOR and the pin correction alone would be PATCH. One version covers
+both, and **it does not accept ADR-0042.** Acceptance is a separate decision. It changes the
+ADR's `Status` line, which moves the checksum again, and is MAJOR (ADR-0042 F14: 2.0.0).
+
+**Recorded once, after ADR-0042's text was final.** An earlier value,
+`d02818162b46bae1…`, was written here for 1.26.0 on 2026-12-03 and never committed. It hashed
+a draft of ADR-0042 that no longer exists, so nobody can reproduce it. It is not listed among
+the superseded values in §2, which are kept so earlier tags stay verifiable. 1.26.0 has one
+value, sha256:e9ac5139e5d4…, 83 files.
+
+If ADR-0042 is rejected, removing the file, its index entry and the count change is a new
+version of its own. The golden correction stands on its own and stays.
+
+This version also corrects the header of this document, which still said 1.24.0 and claimed
+that every version was tagged.
 
 ---
 

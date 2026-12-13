@@ -375,6 +375,15 @@ sed -i '0,/status: RESOLVED/s//status: UNRESOLVED/' artifacts.lock.yaml
 expect_violation artifacts "ART-000" "an unresolved artifact in the lockfile"
 unplant artifacts.lock.yaml "$ART_BAK"
 
+# 14b. A project-produced artifact is hashed, not just format-checked (ADR-0013, ADR-0041).
+#      Until ART-018 existed, the golden recording's pin described CRLF bytes git never
+#      stored and this gate passed it. Change one value in the recording; the pin must break.
+GOLD=evals/golden/read_a_file/ollama.json
+GOLD_BAK="$(plant_in "$GOLD")"
+sed -i '0,/"seq": 1,/s//"seq": 9,/' "$GOLD"
+expect_violation artifacts "ART-018" "a golden recording that no longer matches its pin"
+unplant "$GOLD" "$GOLD_BAK"
+
 # 15. Image references in runnable config must be digest-pinned, not merely non-`:latest`.
 #     A specific tag still points wherever the registry decides tomorrow.
 printf 'image: qdrant/qdrant:v1.9.0\n' > config/_selftest.yaml
