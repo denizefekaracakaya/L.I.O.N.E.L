@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Status | **Proposed** — awaiting Efe. Not in force. Nothing below changes any other document while this line says Proposed |
-| Date | 2026-12-03, revised 2026-12-04, 2026-12-06, again 2026-12-06 (final technical revision), and 2026-12-13 (consistency with the golden integrity fix) |
+| Status | **Accepted** — Efe, 2026-12-31. In force |
+| Date | 2026-12-03, revised 2026-12-04, 2026-12-06, again 2026-12-06 (final technical revision), 2026-12-13 (consistency with the golden integrity fix), and 2026-12-31 (version number, `main` protection as now observed, corrections before acceptance) |
 | Phase | 3, 8 |
-| Would supersede, on acceptance | [ADR-0001](ADR-0001-swappable-brain-provider.md) and [ADR-0041](ADR-0041-transcript-replay-gate.md), **each in full**, by ADR-0029's existing Supersede operation. Every provision still in force is carried forward by reference; see What Carried Forward. Until acceptance both stay Accepted and in force, and their files are not touched |
+| Supersedes | [ADR-0001](ADR-0001-swappable-brain-provider.md) and [ADR-0041](ADR-0041-transcript-replay-gate.md), **each in full**, by ADR-0029's existing Supersede operation. Every provision still in force is carried forward by reference; see What Carried Forward. Only their `Status` lines change |
 | Related | [ADR-0007](ADR-0007-degradation-ladder.md), [ADR-0009](ADR-0009-extended-brain-provider-contract.md), [ADR-0010](ADR-0010-memory-service.md), [ADR-0013](ADR-0013-artifact-pinning.md), [ADR-0021](ADR-0021-eval-harness-gates.md), [ADR-0026](ADR-0026-side-effect-classification.md), [ADR-0027](ADR-0027-testing-strategy.md), [ADR-0029](ADR-0029-adr-errata-provision.md), [ADR-0040](ADR-0040-brain-provider-clients.md) |
 
 ## Context
@@ -82,7 +82,7 @@ holds is carried forward below, provision by provision.
 | CI | **No evaluation job exists.** `evals/harness/run.py` says it is not a CI job until a case is recorded. `tests/unit/test_eval_harness.py` tests the mechanism only |
 | Lock verification | **The `artifacts` gate hashes project-produced files** (`ART-017`, `ART-018`, since 2026-12-06), so the golden pin is checked against the committed bytes on every run. Upstream artifacts are still checked for format only. See Model Identity and Reproducibility, "What the lock gate actually verifies" |
 | Local-model suite | **Does not exist.** Nothing below under G3 is implemented |
-| `main` branch protection | **None.** Checked 2026-12-06: the API answers `Branch not protected` (HTTP 404), and the ruleset list is empty |
+| `main` branch protection | **Applied** since the 2026-12-06 check, when there was none. Observed 2026-12-31: see Protecting `main` |
 
 A trial on the host on 2026-12-04 ran draft scenarios through the real chat code, five times
 each, with stand-in tools. Nothing was saved, so **it is not G3 evidence**. It shows only that
@@ -96,7 +96,7 @@ the criteria below are reachable:
 
 ## Decision
 
-**If accepted, this ADR does six things.**
+**On acceptance, this ADR does six things.**
 
 1. **It supersedes ADR-0001 and ADR-0041 in full** under ADR-0029's Supersede operation.
    Every provision that still holds is carried forward by reference (What Carried Forward).
@@ -115,17 +115,17 @@ the criteria below are reachable:
 
 ### State transitions
 
-| | While this ADR is Proposed (now) | On acceptance |
+| | While this ADR was Proposed | On acceptance |
 |---|---|---|
-| ADR-0042 | `Proposed`. Not in force | `Accepted` |
+| ADR-0042 | `Proposed`, not in force | `Accepted` |
 | ADR-0001 | `Accepted`, in force, file untouched | `Status` becomes `Superseded by ADR-0042` with a forward link. Body untouched. Its carried-forward provisions stay in force **through this ADR** |
 | ADR-0041 | `Accepted`, in force, file untouched | As for ADR-0001 |
 | ADR-0009 | `Accepted`, amends ADR-0001 | Unchanged and still in force. Its amendment now applies to ADR-0001's Decision as carried forward here |
 | ADR-0029 | Unchanged | Unchanged. No rule is added |
 | G3 criterion | ADR-0001 line 64 and ADR-0041 line 168: `anthropic` and `ollama` | G3 Local Model Evaluation (below), plus the G3 clauses carried forward |
 | G8 criterion | ADR-0021 | ADR-0021, plus the provider-equivalence gate carried forward from ADR-0041 |
-| `main` protection | Policy approved by Efe; **not applied** | Binding as policy. Enforced only once the settings are applied and seen to work |
-| Architecture version | 1.26.0: one rebaseline that records this draft as `Proposed` together with the golden pin correction (Acceptance Prerequisites). It is not acceptance | 2.0.0 (Architecture_Freeze §1: a superseding ADR that changes a decision already in force). Recorded last, after every follow-up change, with Efe's approval |
+| `main` protection | Policy approved by Efe; settings applied; **not yet seen to refuse anything** | Binding as policy. Called enforced only once both refusals have been seen |
+| Architecture version | 1.26.0 recorded this draft and the golden pin correction in one rebaseline. 2.0.0 (ADR-0043) followed on 2026-12-31. Neither accepted this ADR | 3.0.0 (Architecture_Freeze §1: a superseding ADR that changes a decision already in force). Recorded with the acceptance change, after its other edits, with Efe's approval |
 
 ## Consequences
 
@@ -490,7 +490,9 @@ read.
 ### Six things that are easy to confuse
 
 Observed on this host on 2026-12-06, Ollama 0.40.21, models in `D:\Ollama\Models`. Every
-value was checked directly; none is taken from documentation alone.
+value was checked directly; none is taken from documentation alone. **Checked again on
+2026-12-31, after Ollama moved to 0.40.26:** items 2, 4 and 6 are unchanged, and the registry
+still serves item 4 for the label.
 
 | # | Concept | Value for `qwen3.5:4b` | What it identifies | How it was checked |
 |---|---|---|---|---|
@@ -716,9 +718,9 @@ Different wording, response time and the absence of an Anthropic recording do no
 
 ### The equivalence job (G8)
 
-It is created at G8 under B4a and B5, once both providers have recordings, and it verifies
-each lock entry's hash against the committed bytes. Wiring it earlier with only one side
-recorded would be a gate that checks nothing.
+It is created at G8 under B4a and B5, once both providers have recordings. It does not hash
+the recordings again: `ART-018` already does that on every run. It checks coverage, which is
+F17. Wiring it earlier with only one side recorded would be a gate that checks nothing.
 
 ### Protecting `main`
 
@@ -728,9 +730,13 @@ A failing job and a blocked merge are different things, and GitHub blocks a merg
 **Policy: approved by Efe** (recorded 2026-12-06). It binds Efe as well. It takes effect with
 this ADR.
 
-**Operational state: not applied.** Checked 2026-12-06: `main` has no branch protection and
-no ruleset. Until a red required check has been seen to block a merge, and a direct push has
-been seen to be refused, **the policy is not enforced, and no document may say that it is.**
+**Operational state: applied, not yet seen to refuse anything.** On 2026-12-06 `main` had no
+protection. On 2026-12-31 the API reports: a pull request required with 0 approvals, the 28
+existing checks required, administrators included, force pushes and deletion blocked, and squash
+and rebase merging disabled. Three settings this ADR proposes were not on at that date: requiring the
+branch to be up to date, approval for all external contributors (today only first-time ones),
+and Dependabot alerts. Until a red required check has been seen to block a merge, and a
+direct push has been seen to be refused, **no document may say that the policy is enforced.**
 
 | Setting | Value | Source |
 |---|---|---|
@@ -742,16 +748,17 @@ been seen to be refused, **the policy is not enforced, and no document may say t
 | Bypass for administrators | Off. Efe is bound too | Approved policy |
 | Force pushes and branch deletion | Blocked | Approved policy |
 | Merge method | Merge commits | Approved policy |
-| Squash and rebase merging | Disabled | Proposed by this draft. Both rewrite the commit a manifest names, which would fail check 3 |
-| Require the branch to be up to date | On | Proposed by this draft |
-| Approval to run workflows from forks | All external contributors | Proposed by this draft |
-| Dependabot alerts | On | Proposed by this draft |
+| Squash and rebase merging | Disabled | Proposed by this ADR. Both rewrite the commit a manifest names, which would fail check 3 |
+| Require the branch to be up to date | On | Proposed by this ADR |
+| Approval to run workflows from forks | All external contributors | Proposed by this ADR |
+| Dependabot alerts | On | Proposed by this ADR |
 | Self-hosted runners | None | Recorded vs Live |
 
 **The required checks are the job names CI actually reports, and every one runs on every pull
 request.** `.github/workflows/ci.yml` triggers on `pull_request` with no path filter, and no
-job has an `if:` condition. The 28 names below are the `name:` values in that file on
-2026-12-06, with the test matrix expanded. `recorded-evaluation` is added once it has run once,
+job has an `if:` condition. The list below has 29 names. The first 28 are the `name:` values in
+that file, with the test matrix expanded, and match what CI reported on 2026-12-31. **The last,
+`recorded-evaluation`, does not exist yet and must not be required before it has run once**,
 because GitHub offers a check for selection only after it has reported. Renaming any job
 blocks every merge until the required name is updated too.
 
@@ -804,8 +811,19 @@ folder), and a new Live Model Evaluation if the tool descriptions changed.
 **Drafting this ADR authorises none of these, and accepting it does not authorise the
 plan or freeze changes on its own.** Changes to the phase plan and to gate criteria need
 Efe's approval under Architecture_Freeze §4 (items 5 and 6). Every file marked *checksum*
-is in the architecture checksum set. The checksum and the version are recorded **last**,
-with Efe's approval (§5, step 7).
+is in the architecture checksum set.
+
+The changes land in stages, because `checksum` is a required check on `main`: a change that
+leaves the recorded value out of date cannot merge.
+
+| Stage | Changes | Version |
+|---|---|---|
+| **Acceptance**, one change | This ADR's `Status`, F1–F6, F13, F14 | 3.0.0, recorded last within the change |
+| **Implementation**, after acceptance, in one or more changes | F7–F12, and F15 if wanted | Each change that touches a *checksum* file records its own version and checksum last, with Efe's approval (§5, step 7) |
+| **G8** | F17 | As above |
+
+**Acceptance does not complete G3.** G3 is signed only after the implementation stage and the
+evidence in Verification.
 
 | # | File | Change | Authority |
 |---|---|---|---|
@@ -822,7 +840,7 @@ with Efe's approval (§5, step 7).
 | F11 | `.github/workflows/ci.yml`, `ci/` | The `recorded-evaluation` job; a check that the registry pins exact versions | Gate work enforcing an existing decision; the job follows B5 |
 | F12 | `scripts/check_env.sh`, `ci/policy/policy.yaml` `preflight` | A `--live` row: the host's model identity and tool descriptions match the manifest. B4b's own `--live` row for the equivalence gate follows at G8 | *checksum* (policy.yaml) |
 | F13 | `Phase3_Entry_Checklist.md` | Item 3 restated against this ADR | — |
-| F14 | `Architecture_Freeze.md` | Version 2.0.0 and the new checksum, recorded last | Freeze §5 step 7, Efe |
+| F14 | `Architecture_Freeze.md` | Version 3.0.0 and the new checksum, recorded last | Freeze §5 step 7, Efe |
 | F15 | Optional: the reasons in `ARCH-002` and `ARCH-018` and the comment in `config/lionel.toml` cite ADR-0001 | They may add *"carried forward by ADR-0042"*. Not required: the citation still points at the provision's origin, and `ADR-008` only checks that the file exists | — |
 | F16 | **Done on 2026-12-06, independent of this ADR:** `artifacts.lock.yaml` entry `eval_golden_read_a_file_ollama`, `evals/harness/__init__.py` `record_response()`, `ci/gates/gate_artifacts.py` | The pin names the committed LF bytes (`8bc776d7…3d49`); the recorder writes canonical bytes and returns their hash; `ART-017` and `ART-018` verify the pin on every run (Model Identity, "What the lock gate actually verifies"). Kept as a record. Nothing remains to do | Artifact correction under ADR-0013; gate work under Freeze §4 item 3 · lock is *checksum*, recorded in the 1.26.0 rebaseline |
 | F17 | At G8: `ci/gates/gate_artifacts.py` or the equivalence job | Hash verification is **not** repeated: `ART-018` already hashes every golden entry that is `RESOLVED` and `project-produced`. What remains is coverage: every `<provider>.json` the equivalence job replays has such an entry, and the entry names the model and version it was recorded against (B3) | Gate work enforcing B3, Freeze §4 item 3 |
@@ -839,7 +857,7 @@ repository.
 | `anthropic` adapter never tested live | Defects like the 2026-12-03 tool-name bug may stay hidden until G8 | G3 sign-off must say so |
 | A signed manifest is Efe's statement, not an independent check | Anyone holding the key could sign a run that never happened | Accepted for one maintainer. Reconsidered if write access or the trust model changes |
 | Signing key lost or exposed | No new manifests can be signed, or false ones could be | Key replacement is a reviewed change to `evals/allowed_signers`. The key's storage is Efe's to decide |
-| Branch protection approved but not applied | Every "blocks merge" is a convention until it is | No document may claim enforcement until both acceptance checks have been seen |
+| Branch protection applied but never seen to refuse | "Blocks merge" rests on settings nobody has tested | No document may claim enforcement until both acceptance checks have been seen |
 | Pull by digest unsupported | Once the label moves, the pinned model cannot be pulled | The archive, with a restore test |
 | Archive restore relies on Ollama's on-disk layout | An Ollama upgrade could make the archive unusable without warning | Repeat the restore test after every Ollama upgrade |
 | Blob-by-digest availability after the label moves is unknown | It might be a manual recovery route, or might not | Not relied on |
@@ -847,7 +865,7 @@ repository.
 | Line endings | A new recorder that writes in text mode on Windows would pin bytes git never stores, as the golden recorder did until 2026-12-06 | Recorders write canonical LF bytes with `write_bytes` and hash what they wrote; `ART-018` fails a golden pin that does not match |
 | Harness counts a repeated call once (`tool_calls_equivalent` compares as a set) | A duplicated call passes the golden suite | The G3 suite requires exactly one call. For G8 it is recorded here as a known limitation |
 | A prompt change forces a new live run | Small changes cost a recording session | Intended: a changed request is a changed experiment |
-| Gate relaxed | G3 promises less about providers than it did | Efe's decision under Freeze §4 item 5. Version 2.0.0 makes the change visible |
+| Gate relaxed | G3 promises less about providers than it did | Efe's decision under Freeze §4 item 5. Version 3.0.0 makes the change visible |
 | ADR-0001 reads `Superseded` while its Decision is in force | A reader who stops at the Status line is misled | Forward link, What Carried Forward, README note (F6) |
 
 ## Alternatives Rejected
@@ -858,7 +876,7 @@ repository.
 | Open Phase 4 with G3 unsigned | Each gate exists so that the next phase does not start on an unproven one. An exception here would apply to every later gate |
 | Drop the comparison entirely | It is the only check that a second provider really works, and ADR-0001's abstraction depends on that |
 | Compare two local models instead | Both use the same Ollama adapter, so agreement would say nothing about provider independence |
-| Sign G3 on the single case recorded so far | One English case, on a model the assistant does not run, with a pin that does not match its file, checks almost nothing |
+| Sign G3 on the single case recorded so far | One English case, on a model the assistant does not run, checks almost nothing |
 | **Amend ADR-0001 and ADR-0041** | Moving the G3 clause contradicts lines 64 and 168. ADR-0029 line 58: a contradicting amendment is a supersede |
 | **Erratum** | The clauses were not mistaken text. They are being changed, and ADR-0029 rule 3 forbids an Erratum from changing what is required |
 | **Add a partial-supersede rule to ADR-0029 first** | Not needed. A full Supersede with carry-forward reaches the same result under the existing rules, with ADR-0010 as precedent |
@@ -866,7 +884,7 @@ repository.
 | **Mark B4 unchanged and read "release" as G8** | That would narrow B4 while calling it unchanged. S4 makes the narrowing explicit |
 | **Define G3 and G8 release categories** | The architecture has no release concept to attach them to. Evaluation timing is tied to gates instead |
 | **One suite for both G3 and G8** | It would put B2's no-prose rule and the G3 answer check into one format, and a single-provider recording could be mistaken for half an equivalence result |
-| **16 G3 entries in `artifacts.lock.yaml`** | The lock gate would not verify them, so they would look pinned without being checked. A manifest verified by the job that uses it is honest about what is checked |
+| **16 G3 entries in `artifacts.lock.yaml`** | The lock gate would verify only their bytes, not the commit, the model identity, the pass counts or the signature, so they would look more fully checked than they are. A manifest verified by the job that uses it is honest about what is checked |
 | **One summary hash for all G3 recordings** | Hides which scenario changed |
 | **Identify the model by its label, or by Ollama's local manifest file** | The label can move. The local manifest file is a version-dependent local format, not a registry object |
 | **Rely on pulling by digest to restore** | Not supported (Model Identity) |
@@ -874,7 +892,7 @@ repository.
 
 ## Verification
 
-**Nothing in this section applies while this ADR is Proposed.**
+**This section applies from acceptance.**
 
 Gate **G3**:
 
@@ -901,9 +919,9 @@ exists (B6).
 
 ## Acceptance Prerequisites
 
-**Already decided by Efe, recorded in this draft, and not asked again:**
+**Already decided by Efe, recorded here, and not asked again:**
 
-- The `main` protection policy (CI and Merge Requirements). Approved as policy. Not applied.
+- The `main` protection policy (CI and Merge Requirements). Approved as policy, and since applied.
 - Running the G3 Live Model Evaluation on Efe's computer, on the nine conditions, for the
   single-maintainer setup.
 
@@ -916,18 +934,17 @@ exists (B6).
 4. **SSH signatures** (`ssh-keygen -Y`) as the manifest's tamper-evidence mechanism (§4, item 1).
 5. **A separate evaluation manifest** for the G3 recordings instead of lock entries.
 
-On acceptance, the order is: this ADR's `Status`, then F5, then F1–F4 and the rest of the
-follow-up changes, and the checksum and version (F14) last. Until then:
+The acceptance change is made in this order: this ADR's `Status`, then F5, then F1–F4, F6 and
+F13, and the version and checksum (F14) last. F7–F12 follow in later changes (Required
+Follow-up Changes).
+
+**History of the draft:**
 
 | | |
 |---|---|
-| ADR-0001, ADR-0041 | Accepted and in force, files untouched |
-| ADR-0029 | Unchanged |
-| `MASTER_PLAN_v2.md` | Unchanged by this draft |
-| The architecture version and checksum | **1.26.0, one rebaseline, which is not acceptance.** It records three things together: this ADR's text as `Proposed`, `adr.expected_count: 42` in `ci/policy/policy.yaml`, and the corrected golden pin in `artifacts.lock.yaml`. By Architecture_Freeze §1 the ADR is MINOR and the pin correction PATCH, so the combined change is MINOR over 1.25.1. No 1.26.1 is made. The checksum is computed only after this text is final, because any later edit to this file moves it |
-| `Architecture_Freeze.md` | Records 1.26.0 and its checksum last, with Efe's approval. The value `d02818162b46bae1…` once written there for 1.26.0 hashed an earlier draft of this file, belongs to no commit and cannot be reproduced. It is replaced, and is not kept among the superseded values §2 keeps so earlier tags stay verifiable |
-| Acceptance | A separate decision. The `Status` line changes, which moves the checksum again, and the version becomes 2.0.0 (MAJOR) with F14 |
-| GitHub settings | Unchanged by this draft |
+| ADR-0001, ADR-0041, ADR-0029, `MASTER_PLAN_v2.md` | Not changed by drafting this ADR |
+| 1.26.0 (2026-12-13) | Recorded this ADR's text as `Proposed`, `adr.expected_count: 42` and the corrected golden pin, in one rebaseline. It was not acceptance. The value `d02818162b46bae1…`, once written for 1.26.0, hashed an earlier draft, belongs to no commit and cannot be reproduced, so §2 does not keep it |
+| 2.0.0 (2026-12-31) | ADR-0043. Earlier drafts of this ADR expected that number for its own acceptance, which is therefore 3.0.0 |
 
 ## Outstanding Questions
 

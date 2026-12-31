@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Accepted** — carried forward from MASTER_PLAN v1.0 |
+| Status | **Superseded by [ADR-0042](ADR-0042-defer-anthropic-comparison.md)** 2026-12-31. The Decision stays in force through ADR-0042, "What Carried Forward"; only the G3 clause of Verification moved, to G8. Originally carried forward from MASTER_PLAN v1.0 |
 | Date | 2026-08-01, amended 2026-08-02 |
 | Phase | 0 |
 | Amended by | [ADR-0009](ADR-0009-extended-brain-provider-contract.md) |

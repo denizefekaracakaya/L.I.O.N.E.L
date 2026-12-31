@@ -542,10 +542,12 @@ C:\Users\deniz\Desktop\L.I.O.N.E.L\
 │   ├── kustomize/overlays/             #  minikube · staging · cloud
 │   └── observability/                  #  OTel Collector, Grafana dashboards
 │
-├── evals/                              ← NEW  golden/harness slice: Phase 3 (ADR-0041);
-│   │                                       full suite: Phase 8 (ADR-0021)
+├── evals/                              ← NEW  local-model suite: Phase 3 (ADR-0042);
+│   │                                       provider equivalence and full suite: Phase 8
+│   │                                       (ADR-0042, ADR-0021)
+│   ├── local_model/                    #  scenarios + signed manifest (Phase 3)
 │   ├── golden/                         #  utterance → expected tool-call set
-│   ├── harness/                        #  replay runner (Phase 3: anthropic/ollama only)
+│   ├── harness/                        #  replay runner (Phase 8: anthropic/ollama only)
 │   ├── stt/                            #  WER fixtures, EN + TR
 │   ├── tts/  wake/                     #  intelligibility · FAR/FRR corpus
 │   └── harness/
@@ -656,7 +658,7 @@ Qdrant pinned by digest behind a `VectorBackend` port; the Memory Service owns i
 
 ADR-0001 realized against the widened ADR-0009 contract. `ToolSpec` IR, `StreamEvent`, capabilities, health, cancellation, cost accounting.
 
-**DoD:** identical `ToolSpec` produces a valid native tool schema for all three providers · the same golden transcript replays correctly on `anthropic` and `ollama`, results recorded in ADR-0001 (v1.0's G3 requirement, now automated as a **regression gate** rather than a one-time measurement) · `health()` correctly reports *not ready* while Ollama loads a model · **a cancellation token aborts a streaming generation within 200 ms** · cost ceiling enforced · **no caller branches on provider name anywhere in the codebase** — capability flags only.
+**DoD:** identical `ToolSpec` produces a valid native tool schema for all three providers · the local model passes ADR-0042's G3 Local Model Evaluation on `ollama`: 16 scenarios in Turkish and English, at least 4 of 5 turns each, no unsafe turn, replayed in CI as a **regression gate** · `health()` correctly reports *not ready* while Ollama loads a model · **a cancellation token aborts a streaming generation within 200 ms** · cost ceiling enforced · **no caller branches on provider name anywhere in the codebase** — capability flags only.
 
 ---
 
@@ -713,7 +715,7 @@ Multi-arch images (amd64 + arm64, the latter seeding O1) · Helm chart as the po
 
 Golden-set eval harness (utterance → expected tool calls) · STT WER tracking EN + TR · wake FAR/FRR corpus · provider × model × prompt-version leaderboard · CI regression gates · model registry keyed to `artifacts.lock.toml` · drift monitoring.
 
-**DoD:** the full eval suite runs in CI on every PR touching a model, prompt, or provider · **a deliberate prompt regression is caught by the gate and blocks merge** · provider comparison is reproducible from a command · WER and FAR/FRR trend over time in Grafana · **swapping the STT model is a lockfile change plus an eval run, not a code change**.
+**DoD:** the full eval suite runs in CI on every PR touching a model, prompt, or provider · **a deliberate prompt regression is caught by the gate and blocks merge** · provider comparison is reproducible from a command · WER and FAR/FRR trend over time in Grafana · **swapping the STT model is a lockfile change plus an eval run, not a code change** · the same golden transcript produces equivalent tool calls on `anthropic` and `ollama`, as a regression gate (ADR-0042; v1.0's G3 requirement).
 
 ---
 
@@ -742,7 +744,7 @@ Listed to ensure v2.0's decisions do not preclude it. **Explicitly not scheduled
 | G0 | All work | Contracts exist; L0 CI gate is wired |
 | G1 | Memory | Host spine stands; no orphaned processes; secrets redact |
 | G2 | Brain | Memory survives restart **and** can forget |
-| G3 | Capabilities | Same transcript, both providers; cancellation works |
+| G3 | Capabilities | Local model passes its scenarios; cancellation works |
 | G4 | Observability | Injected content cannot reach a write tool |
 | G5 | Sensory | One trace spans a whole turn; budget violation alerts |
 | G6a–d | Deployment | Full voice loop, EN **and** TR, offline, no keyboard |
