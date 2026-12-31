@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Accepted** — Efe, 2026-09-10. In force. See the Erratum |
+| Status | **Superseded by [ADR-0042](ADR-0042-defer-anthropic-comparison.md)** 2026-12-31. The equivalence gate it designed moves from G3 to G8; see "What Carried Forward" there. Accepted by Efe 2026-09-10. See the Erratum |
 | Date | 2026-09-10 |
 | Phase | 3 |
 | Related | [ADR-0001](ADR-0001-swappable-brain-provider.md), [ADR-0021](ADR-0021-eval-harness-gates.md), [ADR-0013](ADR-0013-artifact-pinning.md), [ADR-0007](ADR-0007-degradation-ladder.md), [ADR-0040](ADR-0040-brain-provider-clients.md) |

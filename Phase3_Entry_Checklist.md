@@ -7,9 +7,9 @@ implementation each accepted decision commits to as well.
 | | |
 |---|---|
 | Gate | G2 → G3 |
-| Status | **OPEN** — all three Efe decisions made (ADR-0040, ADR-0041, item 4); items 2, 3, 5 still have implementation behind their decisions |
+| Status | **OPEN** — all Efe decisions made (ADR-0040, ADR-0042 in place of ADR-0041, item 4); items 2, 3, 5 still have implementation behind their decisions |
 | Items | 8 |
-| Done | **7 of 8 fully done (☑), 1 partial (◐) — item 3, waiting on a `--live` recording session** |
+| Done | **7 of 8 fully done (☑), 1 partial (◐) — item 3, waiting on the local-model evaluation (ADR-0042)** |
 | Blocking | 0 |
 
 **This document states no counts about the pipeline.** `Phase1_Entry_Checklist.md` is out of
@@ -168,7 +168,28 @@ inside `_default_factory` only, the same shape `lionel.memory`'s `fastembed` imp
 already uses, for the same reason: a missing package should be a named error at the
 point of use, not an `ImportError` from CI's test collector.
 
-### ◐ 3. An ADR for the transcript-replay gate — **ADR-0041 accepted 2026-09-10; harness built and `--live`-witnessed 2026-09-17; one provider recorded, one to go**
+### ◐ 3. The model evaluation G3 is judged on — **ADR-0042 accepted 2026-12-31; suite not built yet**
+
+**ADR-0042 replaced this item's requirement.** G3 no longer needs `anthropic`. It needs
+`qwen3.5:4b` on `ollama` to pass 16 scenarios in Turkish and English, at least 4 of 5 turns
+each, with no unsafe turn. The provider comparison described below is due at G8.
+
+| Still to do before G3 | ADR-0042 |
+|---|---|
+| Model entry in `artifacts.lock.yaml` | F7 |
+| Scenarios, recorder, replay, signed manifest | F8 |
+| Project folder as a prompt parameter; model identity check at startup | F9 |
+| Pinned filesystem tool server | F10 |
+| `recorded-evaluation` CI job, then required on `main` | F11 |
+| Preflight row for the model identity | F12 |
+| Efe: the archive's location, with a passed restore test, and the signing key | Outstanding Questions |
+| The live run on the commit signed at G3, and both `main` refusals seen | Verification |
+
+The sign-off must state that `anthropic` has never been tested live.
+
+**The record below predates ADR-0042** and is kept as the history of the G8 comparison. Where
+it says G3, or that this item waits for `anthropic`, read G8.
+
 
 v1.0 required the cross-provider comparison as a one-time measurement. v2's DoD requires it
 as a regression gate — and, it turned out, contradicts itself about which phase it belongs

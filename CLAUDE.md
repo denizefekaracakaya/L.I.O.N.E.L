@@ -4,8 +4,8 @@ A local-first voice assistant whose defining constraint is an **offline autonomy
 (ADR-0007). Phase 0 is complete and frozen at `architecture-1.2.0`. **G2 was signed by Efe
 on 2026-09-02** — `Phase2_Final_Signoff.md` is now a dated record and out of `doc-claims`
 scope, and **Phase 3 (Brain Gateway, G3) is open**. Its DoD is MASTER_PLAN_v2 §10 Phase 3,
-and `Phase3_Entry_Checklist.md` separates the three clauses blocked on an ADR from the work
-that is permitted without one.
+as changed by ADR-0042 (2026-12-31): G3 is judged on the local model, and the Anthropic
+comparison moved to G8. `Phase3_Entry_Checklist.md` item 3 lists what is not built yet.
 
 **This repository is an architecture first, and runtime code second.** 43 ADRs, 27
 JSON Schemas + 3 protobuf contracts, a pinned artifact lock — and a policy pipeline that
@@ -256,7 +256,7 @@ scripts/                 architecture_checksum.py · generate_ci_docs.py · veri
                          check_env.sh — the host preflight, table in policy.yaml `preflight`
                          verify_memory.sh — G2's two live clauses; needs Docker
                          memory_backup.sh — create · list · restore · selftest (ADR-0038)
-Phase3_Entry_Checklist.md  8 items, 1 blocking. What must be decided before G3 work starts
+Phase3_Entry_Checklist.md  8 items. Item 3 is what G3 still needs (ADR-0042)
 MASTER_PLAN_v2.md        11 gated phases, G0–G10. Phase 3 scope is §10
 Architecture_Freeze.md   the frozen state, the checksum, and the change-control rules
 .mcp.json                dev-tooling MCP servers (ADR-0032). Pinned, egress-declared,

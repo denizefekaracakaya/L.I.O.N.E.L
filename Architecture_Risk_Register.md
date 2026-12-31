@@ -332,7 +332,7 @@ Recorded so remediation does not disturb them.
 | ID | Risk | Why the mitigation is sound |
 |---|---|---|
 | R-A07 | L0 erodes | ADR-0007 makes it a permanent blocking gate rather than a principle. The correct mechanism — pending only the CI run that proves it (R-A01) |
-| R-A11 | Local tool-calling too weak | ADR-0001's swappable provider defers an irreversible bet and makes the gap measurable at G3 rather than assumed |
+| R-A11 | Local tool-calling too weak | ADR-0001's swappable provider defers an irreversible bet and makes the choice measurable: the local model at G3, its gap to a hosted one at G8 (ADR-0042) |
 | R-A14 | Tier-D artifact | Self-liquidating by design; `max_tier_d: 1` stops it becoming a pattern |
 | ~~R-A15~~ | ~~NC licence~~ | **Withdrawn 2026-08-10.** The mitigation was sound for the artifact it was assessed against (`wake_bootstrap`, replaced at G6a). It does not extend to `piper_tr_dfki`, which has no replacement and no alternative. Moved to §2-adjacent as an escalated Major — see R-A15 |
 | R-A16 | Fabricated hash | Explicitly acknowledged as discipline-enforced rather than machine-enforced. Honest labelling beats false assurance |

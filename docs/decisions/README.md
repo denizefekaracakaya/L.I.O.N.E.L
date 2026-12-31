@@ -30,7 +30,7 @@ into the Memory Service on merge so `memory.recall` surfaces them months later.
 
 | ADR | Title | Status | Phase |
 |---|---|---|---|
-| [0001](ADR-0001-swappable-brain-provider.md) | Swappable BrainProvider | Accepted | 0 |
+| [0001](ADR-0001-swappable-brain-provider.md) | Swappable BrainProvider | Superseded by 0042; its Decision stays in force | 0 |
 | [0002](ADR-0002-project-root-path.md) | Project root path | Accepted | 0 |
 | [0003](ADR-0003-mcp-first-capability-model.md) | MCP-first capability model | Accepted | 0 |
 | [0004](ADR-0004-qdrant-in-docker.md) | Qdrant in Docker as the memory system | Superseded by 0010 | — |
@@ -70,12 +70,15 @@ into the Memory Service on merge so `memory.recall` surfaces them months later.
 | [0038](ADR-0038-memory-backup-and-restore.md) | Memory has a second copy, and the restore is exercised rather than assumed | Accepted | 2 |
 | [0039](ADR-0039-brain-contract-coherence.md) | Four brain contracts describe one thing twice, and Phase 3 is the first consumer | Accepted | 3 |
 | [0040](ADR-0040-brain-provider-clients.md) | The three BrainProvider clients | Accepted | 3 |
-| [0041](ADR-0041-transcript-replay-gate.md) | The golden-transcript replay gate, and the phase plan's contradiction about where it lives | Accepted | 3 |
-| [0042](ADR-0042-defer-anthropic-comparison.md) | G3 is measured on local models; the Anthropic comparison moves to G8 | Proposed | 3 |
+| [0041](ADR-0041-transcript-replay-gate.md) | The golden-transcript replay gate, and the phase plan's contradiction about where it lives | Superseded by 0042 | 3, 8 |
+| [0042](ADR-0042-defer-anthropic-comparison.md) | G3 is measured on local models; the Anthropic comparison moves to G8 | Accepted | 3, 8 |
 | [0043](ADR-0043-turkish-voice-ema-lightning.md) | Turkish voice: EMA Lightning (ONNX) replaces Piper; Kokoro stays for English | Accepted | 6c |
 
-**1 ADR pending.** ADR-0042 was drafted 2026-12-03, after Efe put the Anthropic work on hold.
-It relaxes a G3 clause, so nothing it describes is in the repository until it is accepted.
+**0 ADRs pending.** ADR-0042 was accepted 2026-12-31 (architecture 3.0.0). G3 is judged on the
+local model, and the Anthropic comparison moves to G8. It supersedes ADR-0001 and ADR-0041 in
+full. **ADR-0001's Decision is still in force**: the `BrainProvider` abstraction, selection by
+config, and no caller branching on a provider name are carried forward by reference. The local
+evaluation suite and its CI job are not built yet.
 
 ADR-0043 was accepted 2026-12-31 and supersedes ADR-0017 (architecture 2.0.0). It makes EMA
 Lightning the Turkish voice and removes Piper. The adapter, the dictionary and the

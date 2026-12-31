@@ -2,20 +2,21 @@
 
 | | |
 |---|---|
-| Architecture version | **2.0.0** |
+| Architecture version | **3.0.0** |
 | Freeze date | **2026-08-10** |
 | Tag | `architecture-1.21.0` is the latest. Later versions are not tagged yet |
 | Status | **FROZEN** — G2 signed 2026-09-02, Phase 3 open, ADR-0039 in force; the freeze governs the architecture, not the code written against it |
-| Previous versions | **1.26.0**, **1.25.1**, **1.25.0**, **1.24.0**, **1.23.0**, **1.22.0**, **1.21.0**, **1.20.0**, **1.19.0**, **1.18.0**, **1.17.1**, **1.17.0**, **1.16.0**, **1.15.0**, **1.14.0**, **1.13.0**, **1.12.1**, **1.12.0**, **1.11.0**, **1.10.0**, **1.9.1**, **1.9.0**, **1.8.0**, **1.7.0**, **1.6.0**, **1.5.0**, **1.4.0**, **1.3.0**, **1.2.0**, **1.1.1**, **1.1.0**, **1.0.0** — tagged up to 1.21.0, all unchanged and still valid |
-| Governance | **1 ADR pending:** ADR-0042, awaiting Efe. ADR-0043 accepted 2026-12-31, superseding ADR-0017. ADR-0040 and ADR-0041 accepted 2026-09-10 and in force |
+| Previous versions | **2.0.0**, **1.26.0**, **1.25.1**, **1.25.0**, **1.24.0**, **1.23.0**, **1.22.0**, **1.21.0**, **1.20.0**, **1.19.0**, **1.18.0**, **1.17.1**, **1.17.0**, **1.16.0**, **1.15.0**, **1.14.0**, **1.13.0**, **1.12.1**, **1.12.0**, **1.11.0**, **1.10.0**, **1.9.1**, **1.9.0**, **1.8.0**, **1.7.0**, **1.6.0**, **1.5.0**, **1.4.0**, **1.3.0**, **1.2.0**, **1.1.1**, **1.1.0**, **1.0.0** — tagged up to 1.21.0, all unchanged and still valid |
+| Governance | **0 ADRs pending.** ADR-0042 accepted 2026-12-31, superseding ADR-0001 and ADR-0041. ADR-0043 accepted the same day, superseding ADR-0017. ADR-0040 accepted 2026-09-10 and in force |
 
 > **In force.** 1.1.0 is additive: it adds three decisions and three gates, and changes no
 > decision already in force. `architecture-1.0.0` is untouched and remains a valid freeze of
 > what it froze. **Clone the tag, not a commit** — §8.3 explains why that distinction
 > matters here.
 >
-> **ADR-0001 to ADR-0041 and ADR-0043 are in force**, except ADR-0004 and ADR-0017, which are
-> superseded. ADR-0042 is `Proposed` (§9.35). ADR-0043 (2026-12-31) makes EMA Lightning the Turkish
+> **ADR-0001 to ADR-0043 are in force**, except ADR-0001, ADR-0004, ADR-0017 and ADR-0041,
+> which are superseded. ADR-0001's Decision stays in force through ADR-0042 (2026-12-31), which
+> judges G3 on the local model and moves the Anthropic comparison to G8. §9.37. ADR-0043 (2026-12-31) makes EMA Lightning the Turkish
 > voice in place of Piper. §9.36. ADR-0040 and ADR-0041 (2026-09-10) were accepted the same
 > day they were drafted: `anthropic` and `llama-cpp-python` join `pyproject.toml`, `ollama`
 > stays on `httpx`, the `cl` preflight row moves `G6` → `G3`, and `MASTER_PLAN_v2.md`'s
@@ -65,6 +66,9 @@
 ---
 
 ## 1. Architecture version
+
+**3.0.0** — MAJOR over 2.0.0: ADR-0042 supersedes ADR-0001 and ADR-0041. G3 is judged on the
+local model; the Anthropic comparison moves to G8. §9.37.
 
 **2.0.0** — MAJOR over 1.26.0: ADR-0043 supersedes ADR-0017, a decision that was in force. The
 Turkish voice is EMA Lightning, not Piper; Kokoro stays for English. §9.36.
@@ -229,14 +233,14 @@ Deterministic SHA-256 over the architecture-defining set — sorted paths, path 
 file bytes, grouped, then the group digests concatenated and hashed.
 
 ```
-ARCHITECTURE CHECKSUM                                          architecture 2.0.0
-sha256:3028e683d2233a08f6d0fa6f9289aca50e4a3a4892a05dfc2dc6569b3a8309d2
+ARCHITECTURE CHECKSUM                                          architecture 3.0.0
+sha256:bd91c1160ef66c58295e05db95484bb1e57ee512ab6aa011a50133d12799d951
 
-  ADRs        43 files  sha256:1edc09ff5be72de49d61fc352cd1ee6b…
+  ADRs        43 files  sha256:59ebc1d2b557b9821bb6973e3f9f48c4…
   contracts   31 files  sha256:aba8c30861bacc7ba7bfa0953c1f78e2…
   policy       8 files  sha256:f74e045acafa52e3c3309a014c4d72b6…
   artifacts    1 file   sha256:226cc11e8888a4d8e26a6cad2a8fe656…
-  plan         1 file   sha256:e7ca8c9aae8ca6471a6f8698c0eaf36e…
+  plan         1 file   sha256:7e3a71eb48414d2d2870cb6ed5e29901…
 
   84 files hashed
 ```
@@ -244,6 +248,8 @@ sha256:3028e683d2233a08f6d0fa6f9289aca50e4a3a4892a05dfc2dc6569b3a8309d2
 Superseded values, kept so the earlier tags stay verifiable:
 
 ```
+architecture 2.0.0   sha256:3028e683d2233a08f6d0fa6f9289aca50e4a3a4892a05dfc2dc6569b3a8309d2
+                     84 files — ADRs 43 · contracts 31 · policy 8 · artifacts 1 · plan 1
 architecture 1.26.0  sha256:e9ac5139e5d41ee3a23b7ed33a6a3bc35eefeaa9fb3c45eb8f763748fcc38fe4
                      83 files — ADRs 42 · contracts 31 · policy 8 · artifacts 1 · plan 1
 architecture 1.25.1  sha256:d80c9284cdaab78c5063ca9547fe7fe64b5f471a8af7ebd0dceab197771488dd
@@ -364,7 +370,7 @@ The following are **frozen** at version 1.0.0. Changing any of them requires an 
 
 | Element | Frozen state |
 |---|---|
-| **Architecture decisions** | **43 ADRs, 0001–0043** — 0004 and 0017 superseded, **1 ADR pending** (0042), the rest in force |
+| **Architecture decisions** | **43 ADRs, 0001–0043** — 0001, 0004, 0017 and 0041 superseded (0001's Decision stays in force through 0042), the rest in force, **0 ADRs pending** |
 | **Contracts** | Contract set 1.1.0 — 27 JSON Schemas + 3 protobuf, 5 planes |
 | **Capability registry** | 5 capabilities, each declaring `requires_network`, `offline_allowed`, `owner`, `phase`, `trust_level` |
 | **Artifact lock** | 16 artifacts, all RESOLVED, tiers A=11 B=2 C=2 D=1 |
@@ -2235,6 +2241,31 @@ is now taken, so accepting ADR-0042 would be 3.0.0, and its text needs that corr
 ADR-0042 is not touched here.
 
 MAJOR by §1. Checksum sha256:3028e683d223…, 84 files.
+
+---
+
+### 9.37 Version 3.0.0 — ADR-0042 accepted: G3 is judged on the local model
+
+Efe accepted ADR-0042 on 2026-12-31, with the five decisions its Acceptance Prerequisites
+reserve: the gate relaxation and plan change, superseding ADR-0001 in full, S4, SSH signatures,
+and a separate evaluation manifest.
+
+| | |
+|---|---|
+| ADR-0001, ADR-0041 | `Status` line only. ADR-0001's Decision stays in force through ADR-0042 |
+| `MASTER_PLAN_v2.md` | the `evals/` sketch, Phase 3's DoD, Phase 8's DoD and the G3 summary row |
+| `Phase3_Entry_Checklist.md` | item 3 restated; what is not built is listed there |
+
+**The draft was corrected first.** Its version number was taken by ADR-0043, it said `main` was
+unprotected when it no longer was, and it recorded the version only after every follow-up. That
+order could not merge, because `checksum` is a required check. Acceptance and implementation
+are now separate stages.
+
+**This does not complete G3.** The scenarios, the recorder, the signed manifest and the
+`recorded-evaluation` job do not exist. The gap between the local model and a hosted one stays
+unmeasured until G8, and `anthropic` has never been tested live.
+
+MAJOR by §1. Checksum sha256:bd91c1160ef6…, 84 files.
 
 ---
 

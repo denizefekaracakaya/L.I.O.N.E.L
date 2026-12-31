@@ -1,4 +1,4 @@
-# `evals/golden/` — golden cases for the G3 replay harness
+# `evals/golden/` — golden cases for the provider-equivalence harness (G8, ADR-0042)
 
 **Empty as of this writing.** `evals/harness`'s own module docstring explains why: no
 `anthropic` credential and no reachable `ollama` were available while the harness
