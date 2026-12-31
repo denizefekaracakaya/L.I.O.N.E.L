@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Accepted**, corrected 2026-08-02 — see Correction below |
+| Status | **Superseded by [ADR-0043](ADR-0043-turkish-voice-ema-lightning.md)** 2026-12-31; corrected 2026-08-02 — see Correction below |
 | Date | 2026-08-02 |
 | Phase | 6c |
 | Related | [ADR-0018](ADR-0018-multilingual-stt.md), [ADR-0023](ADR-0023-turkish-locale-correctness.md) |

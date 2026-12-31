@@ -30,7 +30,7 @@ The register of every contract: version, producer, consumer, owner, stability. A
 | [ProviderRequest](events/v1/provider-request.schema.json) | 1.0.0 | `brain` | `turn_executor`, `context_assembler` | `brain_gateway`, `anthropic_provider`, `ollama_provider` +1 | stable | ADR-0001, ADR-0009 |
 | [ProviderResponse](events/v1/provider-response.schema.json) | 1.0.0 | `brain` | `brain_gateway` | `turn_executor`, `session_coordinator`, `eval_harness` +2 | stable | ADR-0009, ADR-0001 |
 | [StreamEvent](events/v1/stream-event.schema.json) | 1.0.0 | `brain` | `anthropic_provider`, `ollama_provider` +1 | `turn_executor`, `tts_service`, `otel_collector` | stable | ADR-0009, ADR-0001 |
-| [Telemetry semantic conventions](events/v1/telemetry-attributes.schema.json) | 1.0.0 | `observability` | `all components via platform/telemetry` | `otel_collector`, `prometheus`, `grafana` | stable | ADR-0019, ADR-0007 |
+| [Telemetry semantic conventions](events/v1/telemetry-attributes.schema.json) | 1.1.0 | `observability` | `all components via platform/telemetry` | `otel_collector`, `prometheus`, `grafana` | stable | ADR-0019, ADR-0007 |
 | [ToolSpec](events/v1/tool-spec.schema.json) | 1.0.0 | `brain` | `capability servers` | `brain_gateway`, `tool_router`, `anthropic_provider` +2 | stable | ADR-0009, ADR-0026 |
 | [TrustContext](events/v1/trust-context.schema.json) | 1.0.0 | `core-orchestration` | `context_assembler`, `session_coordinator` | `policy_engine`, `tool_router`, `turn_executor` +1 | stable | ADR-0012, ADR-0011 |
 | [TurnEvent](events/v1/turn-event.schema.json) | 1.0.0 | `observability` | `session_coordinator`, `turn_executor` +5 | `otel_collector`, `grafana`, `audit_log` | stable | ADR-0006, ADR-0008 |
@@ -64,7 +64,7 @@ The register of every contract: version, producer, consumer, owner, stability. A
 |---|---|---|---|
 | [common.proto](grpc/v1/common.proto) | 1.0.0 | `sensory` | TurnContext, AudioFormat, AudioFrame, CancelRequest, StreamError, HealthCore |
 | [stt.proto](grpc/v1/stt.proto) | 1.0.0 | `sensory` | SpeechToText — bidi streaming, multilingual enforced (ADR-0018) |
-| [tts.proto](grpc/v1/tts.proto) | 1.0.0 | `sensory` | TextToSpeech — server streaming, Kokoro EN + Piper TR (ADR-0017) |
+| [tts.proto](grpc/v1/tts.proto) | 1.1.0 | `sensory` | TextToSpeech — server streaming, Kokoro EN + EMA Lightning TR (ADR-0043) |
 
 > Dependency graph is a tree: `stt` and `tts` both import `common` and never each other. A TTS service must not depend on an STT service.
 

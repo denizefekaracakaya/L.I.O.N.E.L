@@ -53,7 +53,7 @@
       "type": "object",
       "required": ["sample_rate_hz", "channels", "codec"],
       "properties": {
-        "sample_rate_hz": { "type": "integer", "enum": [16000, 22050, 24000, 44100, 48000], "description": "16000 capture and STT · 24000 Kokoro · 22050 Piper. Resampling between them is the TTS service's job, not the player's." },
+        "sample_rate_hz": { "type": "integer", "enum": [16000, 22050, 24000, 44100, 48000], "description": "16000 capture and STT · 24000 Kokoro · 48000 EMA. Resampling between them is the TTS service's job, not the player's." },
         "channels": { "type": "integer", "const": 1, "description": "Mono only. Stereo capture is not supported and would not help — wake word, VAD and STT are all single-channel models." },
         "codec": { "type": "string", "enum": ["pcm_s16le", "pcm_f32le", "opus"], "default": "pcm_s16le", "description": "opus is reserved for L2 over constrained links; unused at L0/L1." },
         "frame_ms": { "type": "integer", "enum": [10, 20, 30, 80], "default": 80, "description": "80 on the capture path. 10/20/30 exist because VAD implementations commonly require one of those." }

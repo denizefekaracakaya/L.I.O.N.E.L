@@ -62,7 +62,7 @@ message StreamConfig {
   // producing garbage for Turkish input.
   string model = 3;
 
-  // "auto" | "en" | "tr".  Detection routes TTS engine selection (ADR-0017) and locale
+  // "auto" | "en" | "tr".  Detection routes TTS engine selection (ADR-0043) and locale
   // text normalisation (ADR-0023).
   string language_hint = 4;
 

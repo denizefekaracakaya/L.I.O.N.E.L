@@ -52,11 +52,11 @@ trailing_silence_ms = 400
 model = "large-v3-turbo"
 language = "auto"                              # detection routes TTS engine + normalization
 
-[sensory.tts]                                  # ADR-0017
+[sensory.tts]                                  # ADR-0043
 default_language = "tr"
 [sensory.tts.engines]
 en = "kokoro"
-tr = "piper"
+tr = "ema"
 
 [locale]                                       # ADR-0023
 identifier_casing = "invariant"                # NEVER locale-dependent for identifiers

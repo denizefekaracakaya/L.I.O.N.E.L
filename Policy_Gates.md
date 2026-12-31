@@ -449,7 +449,6 @@ Three mechanisms. One rule: **an owner and a route to removal, or it is not an e
 | Item | Owner | Removed at |
 |---|---|---|
 | `l0-conformance` stubs in `ci.yml` | platform | G6 |
-| `models.piper_tr_dfki` + config — **CC-BY-NC-SA-4.0, personal use only** | sensory | G6c — revisit (ADR-0031) |
 | `ADR-0017` Correction (2026-08-02) — predates ADR-0029, body is unfixable | architecture | never — grandfathered, reported on every run |
 | `models.wake_bootstrap` (NC ambiguity) | sensory | G6a — self-liquidating |
 | `MASTER_PLAN_v1.md` | architecture | never — frozen record |

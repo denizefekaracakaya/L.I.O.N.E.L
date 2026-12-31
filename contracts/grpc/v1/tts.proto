@@ -1,15 +1,15 @@
 // contracts/grpc/v1/tts.proto
 //
-// Text-to-speech.  Server-streaming: text in, PCM frames out.  ADR-0006, ADR-0017, ADR-0028.
+// Text-to-speech.  Server-streaming: text in, PCM frames out.  ADR-0006, ADR-0043, ADR-0028.
 //
-// VERSION      1.0.0
+// VERSION      1.1.0
 // STABILITY    stable
-// ADR          ADR-0017 (dual engine), ADR-0023 (Turkish locale), ADR-0025 (cancellation)
+// ADR          ADR-0043 (dual engine), ADR-0023 (Turkish locale), ADR-0025 (cancellation)
 //
-// DUAL ENGINE — ADR-0017
+// DUAL ENGINE — ADR-0043 (supersedes ADR-0017)
 //   Kokoro has NO Turkish voice: English natively, Japanese and Chinese via misaki extras,
 //   a handful of European languages via espeak-ng fallback, Turkish explicitly unsupported.
-//   Piper ships tr_TR voices as ~15M-parameter VITS ONNX models.  Both run on CPU with the
+//   EMA Lightning is the Turkish voice, 8.6M parameters in ONNX.  Both run on CPU with the
 //   same operational profile, so the TTSProvider port routes by language and the caller
 //   sees one interface.
 //
@@ -40,9 +40,8 @@ service TextToSpeech {
   // synthesis second — there is no point rendering audio nobody will hear.
   rpc Synthesize(SynthesizeRequest) returns (stream SynthesizeResponse);
 
-  // Enumerate available voices per engine.  Used at G6c for the fettah-vs-dfki listening
-  // test with Efe: neither is obviously better on paper and a native speaker's judgment
-  // beats a model card.
+  // Enumerate available voices per engine.  Each language has one engine today
+  // (ADR-0043), so this reports what is installed rather than offering a choice.
   rpc ListVoices(ListVoicesRequest) returns (ListVoicesResponse);
 
   rpc Health(HealthRequest) returns (TtsHealthResponse);
@@ -63,7 +62,7 @@ message SynthesizeRequest {
   // Optional explicit override.  Normally left unspecified so language routing applies.
   TtsEngine engine = 4;
 
-  // Engine-specific voice id, e.g. "af_heart" (Kokoro) or "tr_TR-fettah-medium" (Piper).
+  // Engine-specific voice id, e.g. "af_heart" (Kokoro).  EMA has one voice; leave it empty.
   string voice = 5;
 
   AudioFormat output_format = 6;
@@ -78,7 +77,8 @@ message SynthesizeRequest {
 enum TtsEngine {
   TTS_ENGINE_UNSPECIFIED = 0;  // route by language — the normal case
   TTS_ENGINE_KOKORO      = 1;  // English.  82M params, ONNX, 24 kHz.
-  TTS_ENGINE_PIPER       = 2;  // Turkish.  VITS ~15M params, ONNX, 22.05 kHz.
+  TTS_ENGINE_PIPER       = 2;  // Not used since ADR-0043.  Kept: removing a value is MAJOR.
+  TTS_ENGINE_EMA         = 3;  // Turkish.  EMA Lightning, 8.6M params, ONNX, 48 kHz.
 }
 
 message SynthesizeResponse {
@@ -120,15 +120,15 @@ message Voice {
   TtsEngine engine   = 3;
   string    quality  = 4;  // "low" | "medium" | "high"
   uint32    sample_rate_hz = 5;
-  // From artifacts.lock.toml (ADR-0013).  Surfaced because Piper voice licences vary per
-  // MODEL_CARD and must be verified before release rather than discovered afterwards.
+  // From artifacts.lock.toml (ADR-0013).  Surfaced because a voice's licence can differ
+  // from its repository's and must be verified before release rather than discovered afterwards.
   string    license  = 6;
 }
 
 message TtsHealthResponse {
   HealthCore core = 1;
 
-  // Which engines have a model resident.  ADR-0017 runs two.
+  // Which engines have a model resident.  ADR-0043 runs two.
   repeated TtsEngine engines_loaded = 2;
 
   // MUST be true to serve Turkish.  Mirrors SttHealthResponse.multilingual: both are

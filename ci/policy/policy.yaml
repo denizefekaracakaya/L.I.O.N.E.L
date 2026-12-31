@@ -71,7 +71,7 @@ repository:
 
 adr:
   dir: docs/decisions
-  expected_count: 42
+  expected_count: 43
   required_sections: ["## Context", "## Decision", "## Consequences", "## Alternatives Rejected", "## Verification"]
   valid_statuses: ["Accepted", "Provisional", "Superseded", "Proposed", "Deprecated"]
   # ── ADR-0029: Errata / Amendments / Corrections ──────────────────────────
@@ -277,12 +277,18 @@ licenses:
   # approval of a specific USE of it. LIC-006 polices these entries, exactly as LIC-005
   # polices the unresolved registry: an owner and a route to removal, or it is not an
   # exemption.
-  review_accepted:
+  # EMPTY SINCE 2026-12-31: ADR-0043 replaced the only artifact that needed a ruling.
+  review_accepted: []
+  # Past rulings whose artifact has left the lockfile. A RECORD, NOT A PERMISSION: no gate reads
+  # this list, so re-adding one of these artifacts fails LIC-002 until it is ruled on again.
+  # Kept word for word because ADR-0031 quotes the first entry and its body is append-only.
+  review_retired:
     - artifact: models.piper_tr_dfki
       license: CC-BY-NC-SA-4.0
       owner: sensory
       scope: "personal use only — NOT distributable, NOT commercial"
       revisit_at: "G6c"
+      retired: "2026-12-31 — ADR-0043"
       why: >-
         The ONLY Turkish voice in rhasspy/piper-voices (ADR-0017 correction, 2026-08-02);
         the repo is MIT but this voice's MODEL_CARD is CC-BY-NC-SA-4.0 via the DFKI-OT
@@ -295,6 +301,7 @@ licenses:
       owner: sensory
       scope: "personal use only — NOT distributable, NOT commercial"
       revisit_at: "G6c"
+      retired: "2026-12-31 — ADR-0043"
       why: "Inherits the voice licence and resolves with it."
 
 # ── gate self-test coverage ────────────────────────────────────────────────────

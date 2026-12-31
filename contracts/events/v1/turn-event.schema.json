@@ -114,7 +114,7 @@
         "tr",
         null
       ],
-      "description": "Detected utterance language. Routes TTS engine (ADR-0017) and text normalization (ADR-0023)."
+      "description": "Detected utterance language. Routes TTS engine (ADR-0043) and text normalization (ADR-0023)."
     },
     "trust": {
       "$ref": "https://lionel.local/contracts/events/v1/trust-context.schema.json#/$defs/TrustLevel"

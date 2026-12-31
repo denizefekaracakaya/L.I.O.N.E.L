@@ -2,19 +2,21 @@
 
 | | |
 |---|---|
-| Architecture version | **1.26.0** |
+| Architecture version | **2.0.0** |
 | Freeze date | **2026-08-10** |
 | Tag | `architecture-1.21.0` is the latest. Later versions are not tagged yet |
 | Status | **FROZEN** — G2 signed 2026-09-02, Phase 3 open, ADR-0039 in force; the freeze governs the architecture, not the code written against it |
-| Previous versions | **1.25.1**, **1.25.0**, **1.24.0**, **1.23.0**, **1.22.0**, **1.21.0**, **1.20.0**, **1.19.0**, **1.18.0**, **1.17.1**, **1.17.0**, **1.16.0**, **1.15.0**, **1.14.0**, **1.13.0**, **1.12.1**, **1.12.0**, **1.11.0**, **1.10.0**, **1.9.1**, **1.9.0**, **1.8.0**, **1.7.0**, **1.6.0**, **1.5.0**, **1.4.0**, **1.3.0**, **1.2.0**, **1.1.1**, **1.1.0**, **1.0.0** — tagged up to 1.21.0, all unchanged and still valid |
-| Governance | **1 ADR pending:** ADR-0042, awaiting Efe. ADR-0040 and ADR-0041 accepted 2026-09-10 and in force |
+| Previous versions | **1.26.0**, **1.25.1**, **1.25.0**, **1.24.0**, **1.23.0**, **1.22.0**, **1.21.0**, **1.20.0**, **1.19.0**, **1.18.0**, **1.17.1**, **1.17.0**, **1.16.0**, **1.15.0**, **1.14.0**, **1.13.0**, **1.12.1**, **1.12.0**, **1.11.0**, **1.10.0**, **1.9.1**, **1.9.0**, **1.8.0**, **1.7.0**, **1.6.0**, **1.5.0**, **1.4.0**, **1.3.0**, **1.2.0**, **1.1.1**, **1.1.0**, **1.0.0** — tagged up to 1.21.0, all unchanged and still valid |
+| Governance | **1 ADR pending:** ADR-0042, awaiting Efe. ADR-0043 accepted 2026-12-31, superseding ADR-0017. ADR-0040 and ADR-0041 accepted 2026-09-10 and in force |
 
 > **In force.** 1.1.0 is additive: it adds three decisions and three gates, and changes no
 > decision already in force. `architecture-1.0.0` is untouched and remains a valid freeze of
 > what it froze. **Clone the tag, not a commit** — §8.3 explains why that distinction
 > matters here.
 >
-> **ADR-0001 to ADR-0041 are in force.** ADR-0042 is `Proposed` (§9.35). ADR-0040 and ADR-0041 (2026-09-10) were accepted the same
+> **ADR-0001 to ADR-0041 and ADR-0043 are in force**, except ADR-0004 and ADR-0017, which are
+> superseded. ADR-0042 is `Proposed` (§9.35). ADR-0043 (2026-12-31) makes EMA Lightning the Turkish
+> voice in place of Piper. §9.36. ADR-0040 and ADR-0041 (2026-09-10) were accepted the same
 > day they were drafted: `anthropic` and `llama-cpp-python` join `pyproject.toml`, `ollama`
 > stays on `httpx`, the `cl` preflight row moves `G6` → `G3`, and `MASTER_PLAN_v2.md`'s
 > `evals/` line now names both arrival dates. Both Erratums are honest that the provider
@@ -63,6 +65,9 @@
 ---
 
 ## 1. Architecture version
+
+**2.0.0** — MAJOR over 1.26.0: ADR-0043 supersedes ADR-0017, a decision that was in force. The
+Turkish voice is EMA Lightning, not Piper; Kokoro stays for English. §9.36.
 
 **1.26.0** — MINOR over 1.25.1: ADR-0042 added, `Proposed`, with `adr.expected_count`
 41→42; and the golden recording's pin in `artifacts.lock.yaml` corrected to the bytes git
@@ -224,21 +229,23 @@ Deterministic SHA-256 over the architecture-defining set — sorted paths, path 
 file bytes, grouped, then the group digests concatenated and hashed.
 
 ```
-ARCHITECTURE CHECKSUM                                          architecture 1.26.0
-sha256:e9ac5139e5d41ee3a23b7ed33a6a3bc35eefeaa9fb3c45eb8f763748fcc38fe4
+ARCHITECTURE CHECKSUM                                          architecture 2.0.0
+sha256:3028e683d2233a08f6d0fa6f9289aca50e4a3a4892a05dfc2dc6569b3a8309d2
 
-  ADRs         42 files   sha256:777c703891ffdb8e155b66c64b00d2d6…
-  contracts    31 files   sha256:a4bca1a6d246377041ac88fed95abbca…
-  policy        8 files   sha256:eed57923f81da70a339d6e4a77b7af7c…
-  artifacts     1 file    sha256:3129fde4867978683b4a10fc9a1b66c7…
-  plan          1 file    sha256:289414e330c4a752c747e0eb7346609e…
+  ADRs        43 files  sha256:1edc09ff5be72de49d61fc352cd1ee6b…
+  contracts   31 files  sha256:aba8c30861bacc7ba7bfa0953c1f78e2…
+  policy       8 files  sha256:f74e045acafa52e3c3309a014c4d72b6…
+  artifacts    1 file   sha256:226cc11e8888a4d8e26a6cad2a8fe656…
+  plan         1 file   sha256:e7ca8c9aae8ca6471a6f8698c0eaf36e…
 
-  83 files hashed
+  84 files hashed
 ```
 
 Superseded values, kept so the earlier tags stay verifiable:
 
 ```
+architecture 1.26.0  sha256:e9ac5139e5d41ee3a23b7ed33a6a3bc35eefeaa9fb3c45eb8f763748fcc38fe4
+                     83 files — ADRs 42 · contracts 31 · policy 8 · artifacts 1 · plan 1
 architecture 1.25.1  sha256:d80c9284cdaab78c5063ca9547fe7fe64b5f471a8af7ebd0dceab197771488dd
                      82 files — ADRs 41 · contracts 31 · policy 8 · artifacts 1 · plan 1
 architecture 1.25.0  sha256:c39f03c26cf11a2fa281a36c51374f96e8a78ca8811b16917b0d0824dcfe93f9
@@ -357,10 +364,10 @@ The following are **frozen** at version 1.0.0. Changing any of them requires an 
 
 | Element | Frozen state |
 |---|---|
-| **Architecture decisions** | **42 ADRs, 0001–0042** — 0001 to 0041 in force, **1 ADR pending** |
+| **Architecture decisions** | **43 ADRs, 0001–0043** — 0004 and 0017 superseded, **1 ADR pending** (0042), the rest in force |
 | **Contracts** | Contract set 1.1.0 — 27 JSON Schemas + 3 protobuf, 5 planes |
 | **Capability registry** | 5 capabilities, each declaring `requires_network`, `offline_allowed`, `owner`, `phase`, `trust_level` |
-| **Artifact lock** | 13 artifacts, all RESOLVED, tiers A=8 B=2 C=2 D=1 |
+| **Artifact lock** | 16 artifacts, all RESOLVED, tiers A=11 B=2 C=2 D=1 |
 | **Tier model** | L0–L3 per ADR-0007; L0 conformance is a blocking gate |
 | **Trust model** | 4 levels, monotonically non-increasing within a turn (ADR-0012) |
 | **Plane separation** | MCP = control, gRPC = data; no PCM on the control plane (ADR-0006) |
@@ -2199,6 +2206,35 @@ version of its own. The golden correction stands on its own and stays.
 
 This version also corrects the header of this document, which still said 1.24.0 and claimed
 that every version was tagged.
+
+---
+
+### 9.36 Version 2.0.0 — ADR-0043 accepted: the Turkish voice is EMA Lightning
+
+Efe accepted ADR-0043 on 2026-12-31, with Piper removed rather than kept as a fallback. It
+supersedes ADR-0017 in full and restates what stays in force. Only ADR-0017's `Status` line changed.
+
+| | |
+|---|---|
+| `artifacts.lock.yaml` | four EMA files in, two Piper entries out; 14 → 16 entries, all resolved |
+| `ci/policy/policy.yaml` | `adr.expected_count` 42→43; `licenses.review_accepted` is empty; the two old rulings move to `licenses.review_retired` |
+| `contracts/` | `tts.proto` and `telemetry-attributes.schema.json` to 1.1.0, each gaining an EMA value; comments citing ADR-0017 for engine routing now cite ADR-0043 |
+| `config/lionel.toml` | Turkish engine `ema` |
+| `MASTER_PLAN_v2.md` | the engine's name; no phase or gate criterion changed |
+| ADR-0031 | an Erratum: its statements that the Turkish voice has no replacement and blocks distribution are no longer true |
+
+**The retired rulings are kept for a reason.** ADR-0031 quotes the Piper ruling in a fenced block,
+`gate_doc_quotes` requires that block to match a file, and an Accepted body cannot be edited. The
+list also records what was once permitted. No gate reads it as permission.
+
+**What does not exist yet.** The adapter, the pronunciation dictionary and the `normalizer-tr`
+declaration arrive at G6c. The daily-use verdict is open. R-A12 and R-A15 are reduced, not closed.
+
+**ADR-0042 expected this version number.** Its text says accepting it would be 2.0.0. That number
+is now taken, so accepting ADR-0042 would be 3.0.0, and its text needs that correction first.
+ADR-0042 is not touched here.
+
+MAJOR by §1. Checksum sha256:3028e683d223…, 84 files.
 
 ---
 

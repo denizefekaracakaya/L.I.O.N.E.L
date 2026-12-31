@@ -38,18 +38,19 @@
 #      absent one, because it looks verified.
 #
 # ─────────────────────────────────────────────────────────────────────────────────
-# STATUS: 14 of 14 artifacts reproducible. 0 UNRESOLVED.
+# STATUS: 16 of 16 artifacts reproducible. 0 UNRESOLVED.
 # The G0 artifact criterion was MET at 13 of 13 (see Artifacts_Final_Report.md); artifact 14
 # (eval_golden_read_a_file_ollama) was added under G3 (ADR-0041), after G0 closed.
+# ADR-0043 replaced the two Piper entries with four EMA Lightning files on 2026-12-31.
 # ─────────────────────────────────────────────────────────────────────────────────
 
 meta:
   schema_version: 3
   format: yaml
   supersedes: artifacts.lock.toml
-  updated: "2026-12-06"
+  updated: "2026-12-31"
   retrieval_date: "2026-08-02"
-  resolved: 14
+  resolved: 16
   unresolved: 0
   gate: "G0 blocks while unresolved > 0"
   report: Artifact_Verification_Report.md
@@ -108,12 +109,12 @@ models:
       confirm_locally: sha256sum models/whisper/ggml-medium.bin
 
 # ═════════════════════════════════════════════════════════════════════════════════
-# SPEECH SYNTHESIS — ADR-0017 (Kokoro EN + Piper TR behind TTSProvider)
+# SPEECH SYNTHESIS — ADR-0043 (Kokoro EN + EMA Lightning TR behind TTSProvider)
 # ═════════════════════════════════════════════════════════════════════════════════
 
   kokoro_v1:
     status: RESOLVED
-    adr: ADR-0017
+    adr: ADR-0043
     purpose: English TTS. 82M params, ONNX, CPU real-time.
     version: v1.0
     source_url: https://huggingface.co/fastrtc/kokoro-onnx/resolve/main/kokoro-v1.0.onnx
@@ -148,7 +149,7 @@ models:
 
   kokoro_voices:
     status: RESOLVED
-    adr: ADR-0017
+    adr: ADR-0043
     purpose: Kokoro voice style vectors (npz). Not shipped in the pip package.
     version: v1.0
     source_url: https://huggingface.co/fastrtc/kokoro-onnx/resolve/main/voices-v1.0.bin
@@ -166,70 +167,105 @@ models:
       retrieved: "2026-08-02"
       confirm_locally: sha256sum models/kokoro/voices-v1.0.bin
 
-  piper_tr_dfki:
+  ema_tr_text:
     status: RESOLVED
-    adr: ADR-0017
-    purpose: Turkish TTS. VITS ~15M params, ONNX, 22.05 kHz.
-    version: tr_TR-dfki-medium
-    source_url: https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx
-    source_repo: https://huggingface.co/rhasspy/piper-voices
-    dest: models/piper/tr_TR-dfki-medium.onnx
-    sha256: 2844717f524ab965d3fe86e60562cbb601d3e456836efcc2196cc3a14112a8fb
-    bytes: 63201294
-    license: CC-BY-NC-SA-4.0
-    license_source: https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/MODEL_CARD
-    license_retrieved: "2026-08-10"
+    adr: ADR-0043
+    purpose: Turkish TTS (EMA Lightning, 8.6M params, ONNX, 48 kHz) — text encoder and durations.
+    version: "13c431db0356b2f7fafb1247cd823ec0d777c820"
+    source_url: https://huggingface.co/ozcancelik/ema-lightning-onnx/resolve/13c431db0356b2f7fafb1247cd823ec0d777c820/text.onnx
+    source_repo: https://huggingface.co/ozcancelik/ema-lightning-onnx
+    dest: models/ema/text.onnx
+    sha256: ad5d4885b5d218f63d976a6e562334ea0194aec54847a6c6482d328e784089f0
+    bytes: 4806400
+    license: Apache-2.0
+    license_source: https://huggingface.co/ozcancelik/ema-lightning-onnx/blob/13c431db0356b2f7fafb1247cd823ec0d777c820/LICENSE
+    license_retrieved: "2026-12-25"
     license_risk: >-
-      NON-COMMERCIAL and SHARE-ALIKE. Personal use is unaffected; DISTRIBUTION IS
-      BLOCKED. The repository-level rhasspy/piper-voices licence is MIT, but this
-      voice's MODEL_CARD overrides it: the training data is the DFKI-OT dataset,
-      published CC-BY-NC-SA-4.0. Reviewed and accepted for personal use in
-      ci/policy/policy.yaml -> licenses.review_accepted, owner `sensory`, revisit at
-      G6c. This is THE ONLY Turkish voice in the repo, so replacement is a technology
-      decision needing an ADR (ADR-0017 amendment). Tracked in
-      Architecture_Risk_Register.md.
+      TRAINING DATA NOT DOCUMENTED in the files on hand. The weights and the conversion are
+      published as Apache-2.0; whether the training data supports that is unverified. Settle it
+      before any distribution. Personal use is unaffected. Tracked as R-A15.
     verification:
       tier: A
       provenance: host-published-lfs
-      method: Hugging Face API tree endpoint; LFS oid == content SHA-256.
-      retrieved: "2026-08-02"
-      confirm_locally: sha256sum models/piper/tr_TR-dfki-medium.onnx
-    note: >-
-      THE ONLY Turkish voice in rhasspy/piper-voices. Per the ADR-0017 correction of
-      2026-08-02, fettah and fahrettin exist only in rhasspy/piper-checkpoints (training
-      checkpoints, not distributable voices). The planned G6c fettah-vs-dfki listening
-      test is moot — there is one candidate.
+      method: >-
+        Hugging Face API tree endpoint at the pinned revision; LFS oid == content SHA-256,
+        and the downloaded file matched it. Tier A is a claim about THIS repository, which
+        produced the ONNX files. It is a third-party conversion of
+        canberkkkkkk/ema-lightning, not a release by the model's author.
+      retrieved: "2026-12-25"
+      confirm_locally: sha256sum models/ema/text.onnx
 
-  piper_tr_dfki_config:
+  ema_tr_sound:
     status: RESOLVED
-    adr: ADR-0017
-    purpose: Piper voice config — phoneme map, speaker id, inference params. Required alongside the .onnx.
-    version: tr_TR-dfki-medium
-    source_url: https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx.json
-    source_repo: https://huggingface.co/rhasspy/piper-voices
-    dest: models/piper/tr_TR-dfki-medium.onnx.json
-    sha256: null
-    git_blob_sha1: ea4036df5c9e4e07b8c2f42acce4d77d0fb6afdc
-    bytes: 4960
-    license: CC-BY-NC-SA-4.0
-    license_source: https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/MODEL_CARD
-    license_retrieved: "2026-08-10"
-    license_risk: >-
-      Inherits the voice licence. Same restriction, same review, same revisit gate.
+    adr: ADR-0043
+    purpose: Turkish TTS — acoustic latent generator.
+    version: "13c431db0356b2f7fafb1247cd823ec0d777c820"
+    source_url: https://huggingface.co/ozcancelik/ema-lightning-onnx/resolve/13c431db0356b2f7fafb1247cd823ec0d777c820/sound.onnx
+    source_repo: https://huggingface.co/ozcancelik/ema-lightning-onnx
+    dest: models/ema/sound.onnx
+    sha256: 958364217360cecaa92dc5ff2170d19f3c9f6995fd5e61241ea4068971a46a59
+    bytes: 18120655
+    license: Apache-2.0
+    license_source: https://huggingface.co/ozcancelik/ema-lightning-onnx/blob/13c431db0356b2f7fafb1247cd823ec0d777c820/LICENSE
+    license_retrieved: "2026-12-25"
+    verification:
+      tier: A
+      provenance: host-published-lfs
+      method: >-
+        Hugging Face API tree endpoint at the pinned revision; LFS oid == content SHA-256,
+        and the downloaded file matched it. Tier A is a claim about THIS repository, which
+        produced the ONNX files. It is a third-party conversion of
+        canberkkkkkk/ema-lightning, not a release by the model's author.
+      retrieved: "2026-12-25"
+      confirm_locally: sha256sum models/ema/sound.onnx
+
+  ema_tr_decoder:
+    status: RESOLVED
+    adr: ADR-0043
+    purpose: Turkish TTS — latent to 48 kHz audio.
+    version: "13c431db0356b2f7fafb1247cd823ec0d777c820"
+    source_url: https://huggingface.co/ozcancelik/ema-lightning-onnx/resolve/13c431db0356b2f7fafb1247cd823ec0d777c820/decoder.onnx
+    source_repo: https://huggingface.co/ozcancelik/ema-lightning-onnx
+    dest: models/ema/decoder.onnx
+    sha256: 396c06a8e5711fd40bfd2c3f4f33851feb2ad07a86485833844e0ae8ff637b17
+    bytes: 12031945
+    license: Apache-2.0
+    license_source: https://huggingface.co/ozcancelik/ema-lightning-onnx/blob/13c431db0356b2f7fafb1247cd823ec0d777c820/LICENSE
+    license_retrieved: "2026-12-25"
+    verification:
+      tier: A
+      provenance: host-published-lfs
+      method: >-
+        Hugging Face API tree endpoint at the pinned revision; LFS oid == content SHA-256,
+        and the downloaded file matched it. Tier A is a claim about THIS repository, which
+        produced the ONNX files. It is a third-party conversion of
+        canberkkkkkk/ema-lightning, not a release by the model's author.
+      retrieved: "2026-12-25"
+      confirm_locally: sha256sum models/ema/decoder.onnx
+
+  ema_tr_meta:
+    status: RESOLVED
+    adr: ADR-0043
+    purpose: Turkish TTS — alphabet, sampling times and frame size. Required alongside the .onnx files.
+    version: "13c431db0356b2f7fafb1247cd823ec0d777c820"
+    source_url: https://huggingface.co/ozcancelik/ema-lightning-onnx/resolve/13c431db0356b2f7fafb1247cd823ec0d777c820/meta.json
+    source_repo: https://huggingface.co/ozcancelik/ema-lightning-onnx
+    dest: models/ema/meta.json
+    sha256: 76627201405723633f5319a208ed7dea63c42acbf3ca997671bccdca9d9186b2
+    git_blob_sha1: ee70f438c7eb5fc30c9e09cc54f13b92cd3eafc8
+    bytes: 357
+    license: Apache-2.0
+    license_source: https://huggingface.co/ozcancelik/ema-lightning-onnx/blob/13c431db0356b2f7fafb1247cd823ec0d777c820/LICENSE
+    license_retrieved: "2026-12-25"
     verification:
       tier: A
       provenance: git-blob-sha1
       method: >-
-        Non-LFS file, so HF publishes a git blob SHA-1 rather than a SHA-256. This is a
-        real, reproducible, primary-published pin — just a weaker algorithm. Recorded
-        honestly rather than upgraded by assertion.
-      retrieved: "2026-08-02"
-      confirm_locally: git hash-object models/piper/tr_TR-dfki-medium.onnx.json
-    note: >-
-      SHA-1 is collision-vulnerable in the adversarial case. Accepted here because the
-      file is a 5 KB JSON config whose contents are fully inspectable, and a malicious
-      collision would have to also be valid Piper config. scripts/resolve_artifacts.sh
-      records a local SHA-256 alongside it for defence in depth.
+        Non-LFS file, so HF publishes a git blob SHA-1 rather than a SHA-256. The downloaded
+        357 bytes matched that blob id; the SHA-256 above was then computed from the same
+        bytes, so it is ours and not published upstream.
+      retrieved: "2026-12-25"
+      confirm_locally: sha256sum models/ema/meta.json
 
 # ═════════════════════════════════════════════════════════════════════════════════
 # WAKE WORD — ONNX only (openWakeWord installs onnxruntime-only on Windows)

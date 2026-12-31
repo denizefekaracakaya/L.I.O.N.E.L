@@ -168,3 +168,38 @@ also asserted the status and the body is append-only.
 `licenses.review_accepted` is in force. The standing criterion in the Verification section
 is unchanged: two entries, both `revisit_at: G6c`. **A third entry is a signal, not a
 routine event.**
+
+## Erratum — 2026-12-31
+
+**Nature of change: ERRATUM.** The mechanism this ADR decided is unchanged. Three statements
+about the Turkish voice, and the count in the first Erratum, stopped being true when
+[ADR-0043](ADR-0043-turkish-voice-ema-lightning.md) replaced that voice. The original wording
+is quoted here and left in place above, per ADR-0029.
+
+### What the text originally said
+
+From *The first entry*:
+
+> The Turkish voice has no replacement, no alternative, and a share-alike obligation on top of the non-commercial one.
+
+> **Replacing the voice is a technology decision and is not in this ADR.** It needs its own, amending ADR-0017.
+
+From *Negative / Costs*:
+
+> The Turkish voice still blocks distribution, and R-A15 exists so that fact has somewhere to be seen other than a YAML comment.
+
+From the Erratum of 2026-08-11:
+
+> `licenses.review_accepted` is in force. The standing criterion in the Verification section is unchanged: two entries, both `revisit_at: G6c`.
+
+### The correction
+
+ADR-0043, accepted on 2026-12-31, replaced the Piper voice with EMA Lightning, published as
+Apache-2.0. It supersedes ADR-0017 rather than amending it. The non-commercial and share-alike
+terms no longer apply to the Turkish voice. What EMA was trained on is undocumented, so R-A15
+is reduced, not closed, and that question must be settled before distribution.
+
+`licenses.review_accepted` is still the register, and `LIC-002` and `LIC-006` still apply to it.
+It now holds no entries. The two earlier rulings, including the one quoted under *The first
+entry*, are kept in `licenses.review_retired` as a record. No gate reads that list, and it
+permits nothing.

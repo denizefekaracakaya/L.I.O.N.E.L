@@ -88,7 +88,7 @@ Which decisions have an executable test, and which do not.
 | 0001 | Provider swap needs a running system | G3 replay tests |
 | 0002 | Windows host runtime — the CI job exists; the runtime does not yet | G1 |
 | 0005 | Dual runtime needs deployable services | G7 |
-| 0017 | Dual TTS needs the audio pipeline | G6c |
+| 0043 | Dual TTS needs the audio pipeline | G6c |
 | 0019 | Telemetry needs emitting code | G5 |
 | 0021 | Eval harness needs a model to evaluate | G8 |
 | 0024 | Robotics — provisional, uncommitted | G10 |
@@ -213,7 +213,6 @@ Every exemption carries an owner and the gate that removes it. An exemption with
 | Kind | Item | Owner | Removed at |
 |---|---|---|---|
 | TODO | `l0-conformance` stubs in `ci.yml` | platform | G6 |
-| Licence — reviewed | `models.piper_tr_dfki` + config — **CC-BY-NC-SA-4.0, personal use only** | sensory | G6c — revisit (ADR-0031) |
 | ADR-009 rule 2 | `ADR-0017` Correction (2026-08-02) — predates ADR-0029, body is unfixable | architecture | never — grandfathered, reported on every run |
 | Licence — unresolved | `models.wake_bootstrap` (NC ambiguity) | sensory | G6a — self-liquidating |
 | Markdown | `MASTER_PLAN_v1.md` | architecture | never — frozen record |
