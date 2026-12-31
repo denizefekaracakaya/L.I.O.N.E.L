@@ -24,10 +24,10 @@ not the product.
 | **R-A09** | Deferrals lack dates; "later" never arrives | **High** | Med | **Major** | G1 | architecture | OPEN |
 | **R-A10** | STT latency breaks the budget; tiering forced late | **High** | Med | **Major** | G6b | sensory | ACCEPTED, monitored |
 | **R-A11** | Local model tool-calling too weak for L0 | **High** | **High** | **Major** | G3 | brain | ACCEPTED, measured |
-| **R-A12** | Turkish TTS quality unacceptable, no fallback | Med | **High** | **Major** | G6c | sensory | OPEN — **and now licence-blocked, see R-A15** |
+| **R-A12** | Turkish TTS quality unacceptable, no fallback | Med | **High** | **Major** | G6c | sensory | OPEN — **voice replaced 2026-12-31 (ADR-0043)**; daily-use verdict and a second voice still missing |
 | **R-A13** | Provisional contracts become permanent | Med | Med | Minor | G2 | architecture | OPEN |
 | **R-A14** | Tier-D artifact outlives its replacement plan | Low | Med | Minor | G6a | sensory | REGISTERED |
-| **R-A15** | NC licence blocks distribution | **High** | **High** | **Major** | G6a · **G6c** | sensory | **ESCALATED 2026-08-10** |
+| **R-A15** | NC licence blocks distribution | Med | **High** | **Major** | G6a · **G6c** | sensory | **REDUCED 2026-12-31** — ADR-0043; training data undocumented |
 | **R-A16** | Fabricated hash undetected until Phase 6 | Low | **High** | Minor | G6 | platform | ACCEPTED |
 | **R-A17** | Embedding model changed; vectors silently invalid | Low | **High** | Minor | G2 | memory | MITIGATED |
 | **R-A18** | Cancellation incomplete at L2; orphaned cluster work | Med | Med | Minor | G7 | core-orchestration | DESIGNED |
@@ -193,6 +193,11 @@ Turkish is not a nice-to-have here; it is half the product.
 `tr_TR-dfki-medium` samples, done **now**, converts a G6c surprise into a Phase 0 decision.
 The samples are published in the same HF repo already pinned.
 
+**Update 2026-12-31 — still open.** ADR-0043 replaced `dfki` with EMA Lightning, which Efe preferred
+in 19 of 20 blind pairs. The quality half of this risk is much smaller, but the daily-use verdict
+comes only after real use, and there is still no second Turkish voice: if synthesis fails, the
+answer is shown as text.
+
 ### R-A21 — Durable memory has one copy, and nothing schedules the second · **Moderate** *(raised 2026-09-01)*
 
 `docker-compose.yml` keeps memory in a named volume so that `docker compose down && up`
@@ -296,6 +301,11 @@ release"* and the gate accepted that as a registered deferral. The deferral was 
 correctly owned. It was simply never executed, because nothing forced it to be — the same
 root cause behind every other finding of 2026-08-10. **A deferral with an owner and a date
 is still a deferral; only reading the MODEL_CARD reads the MODEL_CARD.**
+
+**Update 2026-12-31 — reduced, not closed.** ADR-0043 removed the CC-BY-NC-SA voice from the lock.
+Its replacement, EMA Lightning, is published as Apache-2.0, but the files on hand do not say what it
+was trained on. That must be answered before distribution. `models.wake_bootstrap` keeps its own
+unresolved licence until G6a.
 
 ### R-A19 — Plan length versus sustained motivation · **Informational**
 

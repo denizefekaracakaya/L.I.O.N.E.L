@@ -4,11 +4,12 @@
   "title": "Telemetry semantic conventions",
   "description": "Validates an attribute bag. Reserved keys are typed; unknown keys are permitted because ad-hoc debugging attributes are useful and harmless.",
   "x-lionel": {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "adr": [
       "ADR-0019",
       "ADR-0007",
-      "ADR-0015"
+      "ADR-0015",
+      "ADR-0043"
     ],
     "stability": "stable",
     "plane": "internal",
@@ -116,7 +117,8 @@
       "type": "string",
       "enum": [
         "kokoro",
-        "piper"
+        "piper",
+        "ema"
       ]
     },
     "lionel.wake.model": {

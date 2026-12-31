@@ -427,5 +427,5 @@ recallable, a failed `forget` was reported as done, and a corrected number ("5 M
 
 Not this document's scope, recorded so the sequence is visible: Phase 4 is the capability
 services and the Policy Engine's enforcement path (G4), and `MASTER_PLAN_v2.md` §10 carries
-both. The two open items that outlive Phase 3 are the Turkish TTS licence (R-A15, blocks
-distribution at G6c) and R-A21's residual — that nothing schedules a memory backup.
+both. The two open items that outlive Phase 3 are the Turkish voice's undocumented training
+data (R-A15, to settle before distribution; ADR-0043) and R-A21's residual — that nothing schedules a memory backup.

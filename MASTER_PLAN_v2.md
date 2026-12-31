@@ -279,7 +279,7 @@ Proposal 14 placed observability late. **It must land before Kubernetes.** Debug
 |---|---|
 | Container images | Tag **plus** digest: `qdrant/qdrant:v1.x.y@sha256:…` |
 | whisper.cpp | Submodule pinned to a release tag and commit SHA — the literal `<pinned-tag>` placeholder in v1.0 must be resolved |
-| Models (whisper, Kokoro, Piper, wake word) | `artifacts.lock.toml`: URL, SHA-256, size, license, and the ADR that chose it. Download script verifies before use and **fails closed** |
+| Models (whisper, Kokoro, EMA, wake word) | `artifacts.lock.toml`: URL, SHA-256, size, license, and the ADR that chose it. Download script verifies before use and **fails closed** |
 | Python | `uv.lock`, `--require-hashes` |
 | Node | `package-lock.json`, `npm ci` |
 | Embedding model | Pinned; a change requires a documented full re-index (H5 owns the migration path) |
@@ -314,7 +314,7 @@ Important, but they do not block the interfaces in Section 4.
 ## M1 — Windows subprocess handling (ADR-0014)
 Two-part fix. **Structural:** reduce subprocess count by preferring HTTP-transport MCP servers over stdio wherever the server supports it — the best-handled subprocess is the one that does not exist. **Tactical:** for the ones that remain, a `ProcessSupervisor` abstraction wrapping Windows **Job Objects** (reliable kill-tree; POSIX process groups are not available and naive termination orphans children), `CREATE_NEW_PROCESS_GROUP`, non-blocking stdio to avoid pipe-buffer deadlock, `ProactorEventLoop` for asyncio subprocess pipes, and long-path awareness (260-char limit unless opted out).
 
-## M2 — Turkish speech pipeline (ADR-0017, ADR-0018, ADR-0023)
+## M2 — Turkish speech pipeline (ADR-0043, ADR-0018, ADR-0023)
 
 **The TTS change is the visible one; the STT change is the larger one.**
 
@@ -322,7 +322,7 @@ Two-part fix. **Structural:** reduce subprocess count by preferring HTTP-transpo
 |---|---|---|---|
 | **STT** | `ggml-base.en.bin` | Multilingual `large-v3-turbo` | `.en` models are structurally English-only. **This is a correctness fix, not a tuning choice** |
 | **TTS (EN)** | Kokoro | Kokoro — unchanged | Preserves the v1.0 decision |
-| **TTS (TR)** | *(absent)* | **Piper** `tr_TR-fettah-medium` / `tr_TR-dfki-medium` | Both ONNX, both CPU-fast, both local — same operational profile as Kokoro |
+| **TTS (TR)** | *(absent)* | **EMA Lightning** (ADR-0043; was Piper) | Both ONNX, both CPU-fast, both local — same operational profile as Kokoro |
 | **Routing** | n/a | `TTSProvider` port, language-routed | Same pattern as `BrainProvider`. Adding a third language is an adapter |
 | **Wake word** | `hey_jarvis` → custom EN | Custom model trained on Turkish pronunciation | openWakeWord is language-agnostic; the training data is not |
 | **Text normalization** | *(absent)* | Per-locale: numbers, dates, abbreviations, currency | Turkish number-to-words differs structurally from English |
@@ -371,7 +371,7 @@ Genuinely optional. Recommended, but the plan is sound without them.
 | O4 | **Speaker verification** | Wake word confirms *what* was said; speaker ID confirms *who*. Gates `destructive` capabilities on voice identity |
 | O5 | **Multi-session / multi-device** | The stateless-service design in H3 already permits it. Explicitly out of scope for v2.0 |
 | O6 | **Streaming partial transcripts to the brain** | Start reasoning before the user finishes speaking. Meaningful latency win, significant complexity |
-| O7 | **Emotion / prosody control in TTS** | Kokoro and Piper both expose limited control. Presentation polish |
+| O7 | **Emotion / prosody control in TTS** | Kokoro and EMA both expose limited control. Presentation polish |
 | O8 | **Cost-aware provider routing** | Route cheap turns to the local model, hard turns to the API, using a difficulty classifier. Depends on H6's cost accounting |
 | O9 | **GitOps deployment** | ArgoCD/Flux against the manifests from Phase 7. Justified only if L2 becomes the primary tier |
 
@@ -420,7 +420,7 @@ Genuinely optional. Recommended, but the plan is sound without them.
 ║  │ ┌──────────┐ │  │ └────────────┘ │  │ · future     │  │ TTS SERVICE    │  ║
 ║  │ │VectorPort│ │  │  ToolSpec IR   │  │   robotics   │  │ ┌────────────┐ │  ║
 ║  │ │  Qdrant  │ │  │  StreamEvent   │  │              │  │ │Kokoro  EN  │ │  ║
-║  │ │(pgvector)│ │  │  Capabilities  │  │              │  │ │Piper   TR  │ │  ║
+║  │ │(pgvector)│ │  │  Capabilities  │  │              │  │ │EMA     TR  │ │  ║
 ║  │ └──────────┘ │  │  Cost/quota    │  │              │  │ └────────────┘ │  ║
 ║  └──────┬───────┘  └───────┬────────┘  └──────┬───────┘  └────────┬───────┘  ║
 ║         │                  │                  │                   │          ║
@@ -519,7 +519,7 @@ C:\Users\deniz\Desktop\L.I.O.N.E.L\
 │   │   ├── stt/                        #  client → STT service; multilingual (M2)
 │   │   ├── tts/
 │   │   │   ├── port.py                 ← NEW  TTSProvider abstraction
-│   │   │   └── providers/              ← NEW  kokoro (EN) · piper (TR)
+│   │   │   └── providers/              ← NEW  kokoro (EN) · ema (TR)
 │   │   └── locale/                     ← NEW  ADR-0023: TR normalization, İ/ı casing
 │   │
 │   ├── transport/                      ← NEW  H2: plane separation made explicit
@@ -592,7 +592,7 @@ C:\Users\deniz\Desktop\L.I.O.N.E.L\
 | 0014 | `ProcessSupervisor` on Windows Job Objects | NEW | 1 |
 | 0015 | Layered config and `SecretResolver` URI scheme | NEW | 0 |
 | 0016 | ADR-driven decision records replace `<thought>` | NEW | 0 |
-| 0017 | Dual TTS — Kokoro EN + Piper TR behind `TTSProvider` | NEW | 6c |
+| 0017 | Dual TTS — Kokoro EN + Piper TR behind `TTSProvider` | NEW — **superseded by 0043** (Kokoro EN + EMA TR) | 6c |
 | 0018 | Multilingual STT mandatory; `.en` models rejected | NEW, supersedes v1.0 model choice | 6b |
 | 0019 | OpenTelemetry as the observability substrate | NEW | 5 |
 | 0020 | Kubernetes-native, cloud-portable deployment | NEW | 7 |
@@ -690,7 +690,7 @@ whisper.cpp pinned to tag + SHA, **multilingual `large-v3-turbo`** per ADR-0018,
 **DoD:** WER measured on both an English and a **Turkish** fixture set · streaming partials emitted · **re-measured STT latency recorded against the budget** — if `large-v3-turbo` breaks 800 ms on CPU, the ADR-0007 tier decision to move inference to the cluster is triggered here, not discovered later.
 
 **6c — TTS service, bilingual** *(Gate G6c, ~1 session)*
-`TTSProvider` port; Kokoro EN + Piper TR; language routing; locale text normalization.
+`TTSProvider` port; Kokoro EN + EMA TR; language routing; locale text normalization.
 **DoD:** both engines synthesize through the port with no caller-visible difference · language routing selects correctly from detected input language · **Turkish output is intelligible to a native speaker** (Efe) · **the `İ/ı` casing test suite passes** (ADR-0023) · sentence-chunked streaming — first audio within 300 ms.
 
 **6d — Full duplex & barge-in** *(Gate G6d, ~1–2 sessions)*

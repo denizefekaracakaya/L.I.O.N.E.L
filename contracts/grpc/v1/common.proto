@@ -67,7 +67,7 @@ enum Tier {
 // Negotiated once in a stream header, never per frame.  Repeating format on every frame
 // would waste bytes on the highest-volume path in the system.
 message AudioFormat {
-  uint32     sample_rate_hz = 1;  // 16000 for capture/STT; 24000 Kokoro; 22050 Piper
+  uint32     sample_rate_hz = 1;  // 16000 for capture/STT; 24000 Kokoro; 48000 EMA
   uint32     channels       = 2;  // 1.  Stereo capture is not supported.
   AudioCodec codec          = 3;
   uint32     frame_ms       = 4;  // 80 on the capture path

@@ -46,7 +46,7 @@ into the Memory Service on merge so `memory.recall` surfaces them months later.
 | [0014](ADR-0014-process-supervisor.md) | ProcessSupervisor on Windows Job Objects | Accepted | 1 |
 | [0015](ADR-0015-secret-resolver.md) | Layered config and SecretResolver URIs | Accepted | 0 |
 | [0016](ADR-0016-adr-driven-decisions.md) | ADRs replace `<thought>` | Accepted | 0 |
-| [0017](ADR-0017-dual-tts.md) | Dual TTS: Kokoro EN + Piper TR | Accepted | 6c |
+| [0017](ADR-0017-dual-tts.md) | Dual TTS: Kokoro EN + Piper TR | Superseded by 0043 | 6c |
 | [0018](ADR-0018-multilingual-stt.md) | Multilingual STT mandatory | Accepted | 6b |
 | [0019](ADR-0019-opentelemetry.md) | OpenTelemetry as observability substrate | Accepted | 5 |
 | [0020](ADR-0020-kubernetes-cloud-portable.md) | Kubernetes-native, cloud-portable | Accepted | 7 |
@@ -72,9 +72,14 @@ into the Memory Service on merge so `memory.recall` surfaces them months later.
 | [0040](ADR-0040-brain-provider-clients.md) | The three BrainProvider clients | Accepted | 3 |
 | [0041](ADR-0041-transcript-replay-gate.md) | The golden-transcript replay gate, and the phase plan's contradiction about where it lives | Accepted | 3 |
 | [0042](ADR-0042-defer-anthropic-comparison.md) | G3 is measured on local models; the Anthropic comparison moves to G8 | Proposed | 3 |
+| [0043](ADR-0043-turkish-voice-ema-lightning.md) | Turkish voice: EMA Lightning (ONNX) replaces Piper; Kokoro stays for English | Accepted | 6c |
 
 **1 ADR pending.** ADR-0042 was drafted 2026-12-03, after Efe put the Anthropic work on hold.
 It relaxes a G3 clause, so nothing it describes is in the repository until it is accepted.
+
+ADR-0043 was accepted 2026-12-31 and supersedes ADR-0017 (architecture 2.0.0). It makes EMA
+Lightning the Turkish voice and removes Piper. The adapter, the dictionary and the
+`normalizer-tr` declaration arrive at G6c.
 
 ADR-0040 and ADR-0041 were accepted 2026-09-10, the day they were
 drafted, and implemented in the same version (architecture 1.23.0). ADR-0040 chose the

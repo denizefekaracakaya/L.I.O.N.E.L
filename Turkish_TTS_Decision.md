@@ -1,5 +1,9 @@
 # Turkish TTS — Evaluation Plan and Decision
 
+> **Superseded 2026-12-31 by [ADR-0043](docs/decisions/ADR-0043-turkish-voice-ema-lightning.md).** The
+> Turkish voice is EMA Lightning, not Piper `dfki`. Kept as the record of the constraints and test
+> design that the later evaluation used.
+
 | | |
 |---|---|
 | Purpose | Choose the Turkish voice for L.I.O.N.E.L; define how to prove the choice |

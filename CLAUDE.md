@@ -7,7 +7,7 @@ scope, and **Phase 3 (Brain Gateway, G3) is open**. Its DoD is MASTER_PLAN_v2 §
 and `Phase3_Entry_Checklist.md` separates the three clauses blocked on an ADR from the work
 that is permitted without one.
 
-**This repository is an architecture first, and runtime code second.** 42 ADRs, 27
+**This repository is an architecture first, and runtime code second.** 43 ADRs, 27
 JSON Schemas + 3 protobuf contracts, a pinned artifact lock — and a policy pipeline that
 enforces them: 23 gates, 153 rules, 27 CI jobs.
 
@@ -237,7 +237,7 @@ its checks.
 
 | | |
 |---|---|
-| **Turkish TTS blocks distribution** | `tr_TR-dfki-medium` is **CC-BY-NC-SA-4.0** and is the only Turkish voice. Personal use is unaffected. Replacing it needs an ADR amending ADR-0017. Risk **R-A15**, Major |
+| **Turkish voice: training data undocumented** | ADR-0043 replaced Piper with EMA Lightning, published as Apache-2.0. What it was trained on is not documented in the files on hand, so settle that before distribution. Personal use is unaffected. Risk **R-A15**, Major. No second Turkish voice exists (**R-A12**) |
 | **ADR-0029 rule 1 has no gate** | The append-only rule is enforced by a `PreToolUse` hook, which sees `Edit`/`Write` but not `sed` through `Bash`. A guardrail, not a proof |
 | **Hand-written count claims** | Narrowed, not closed. `doc-claims` (ADR-0033) checks the count-shaped claims in three registered documents; `Phase1_Entry_Checklist.md`, `Phase0_Final_Signoff.md` and `Architecture_Risk_Register.md` are out of scope with owners, and a claim in an unregistered document is still unchecked |
 
@@ -246,7 +246,7 @@ its checks.
 ## Where things are
 
 ```
-docs/decisions/          42 ADRs + README index (ARCH-016 requires the index be complete)
+docs/decisions/          43 ADRs + README index (ARCH-016 requires the index be complete)
 contracts/               27 JSON Schemas + 3 protobuf, 5 planes, MANIFEST.json
 ci/gates/                23 gates + _lib.py (Finding, exit codes) + _checksum.py
 ci/policy/policy.yaml    ALL thresholds, allowlists and registries
