@@ -172,6 +172,20 @@ class OllamaProvider:
                 "state": "loading", "checked_at": checked_at,
                 "degraded_reason": f"{self.model!r} is not currently loaded"}
 
+    def installed_digest(self) -> str | None:
+        """SHA-256 of the platform manifest this server would run, or None if unknown.
+
+        A network call, so it is not part of `capabilities()`. ADR-0042 pins this value."""
+        try:
+            tags = self._client.get(f"{self.base_url}/api/tags", timeout=5.0)
+            tags.raise_for_status()
+        except httpx.HTTPError:
+            return None
+        for m in tags.json().get("models", []):
+            if self.model in (m.get("model"), m.get("name")):
+                return str(m.get("digest", "")).removeprefix("sha256:") or None
+        return None
+
     def stream(self, request: Mapping[str, Any]) -> Iterator[dict[str, Any]]:
         turn_id = request["turn_id"]
         token_id = request.get("cancellation_token_id")

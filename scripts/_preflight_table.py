@@ -265,6 +265,13 @@ class MCPClient:
                     "params": {"name": name, "arguments": arguments}})
         return self._await(rid)
 
+    def list_tools(self) -> list[dict] | None:
+        self._next_id += 1
+        rid = self._next_id
+        self._send({"jsonrpc": "2.0", "id": rid, "method": "tools/list", "params": {}})
+        reply = self._await(rid)
+        return None if reply is None else (reply.get("result") or {}).get("tools", [])
+
     def close(self) -> None:
         try:
             self._proc.stdin.close()  # type: ignore[union-attr]
@@ -335,6 +342,58 @@ def cmd_live_filesystem() -> None:
         sys.exit(1)
     detail = " ".join(_result_text(out_reply).split())[:80]
     print(f"pass\treads inside the root, refuses outside it — {detail}")
+
+
+def cmd_live_model() -> None:
+    """ADR-0042 F12: this host runs the model and offers the tools G3 was measured with.
+
+    With no signed evaluation yet this reports `skip`, never `pass`: a host that matches the
+    pin has not been evaluated by matching it.
+    """
+    import urllib.request
+    sys.path.insert(0, str(ROOT / "src"))
+    from lionel.brain.identity import ModelPin
+
+    pin = ModelPin.from_lock()
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:11434/api/tags", timeout=10) as reply:
+            models = json.load(reply)["models"]
+    except OSError:
+        print("skip\tOllama is not answering on this host; start it and re-run")
+        sys.exit(1)
+    digest = next((m["digest"].removeprefix("sha256:") for m in models
+                   if m["name"] == pin.label), None)
+    if digest != pin.platform_manifest_sha256:
+        print(f"fail\t{pin.label} is {digest or 'not installed'}, the lock pins "
+              f"{pin.platform_manifest_sha256}")
+        sys.exit(1)
+
+    spec = _registry()["filesystem"]
+    with MCPClient([spec["command"], *spec.get("args", [])]) as client:
+        tools = client.list_tools() if client.initialize() is not None else None
+    if tools is None:
+        print("fail\tthe filesystem server did not start; run `npm ci`")
+        sys.exit(1)
+    served = {t["name"]: t for t in tools}
+    measured = json.loads(
+        (ROOT / "evals/harness/filesystem_tools.json").read_text(encoding="utf-8"))
+    changed = [t["name"] for t in measured
+               if any(served.get(t["name"], {}).get(k) != t[k]
+                      for k in ("description", "inputSchema"))]
+    if changed:
+        print(f"fail\tthe server now describes {', '.join(changed)} differently from the "
+              f"tools the evaluation uses")
+        sys.exit(1)
+
+    manifest = ROOT / "evals/local_model/manifest.json"
+    if not manifest.is_file():
+        print("skip\tthe model and tools match their pins, but no evaluation is recorded yet")
+        sys.exit(1)
+    before = json.loads(manifest.read_text(encoding="utf-8"))["model"]["before"]
+    if before["platform_manifest_sha256"] != digest:
+        print("fail\tthe recorded evaluation is of another model")
+        sys.exit(1)
+    print(f"pass\t{pin.label} {digest[:12]} and its tools are the ones evaluated")
 
 
 def cmd_live_github() -> None:
@@ -439,6 +498,7 @@ COMMANDS = {
     "docker-backend": cmd_docker_backend,
     "live-filesystem": cmd_live_filesystem,
     "live-github": cmd_live_github,
+    "live-model": cmd_live_model,
     "roots": cmd_roots,
     "fs-root": cmd_fs_root,
     "gh-image": cmd_gh_image,

@@ -38,10 +38,11 @@
 #      absent one, because it looks verified.
 #
 # ─────────────────────────────────────────────────────────────────────────────────
-# STATUS: 16 of 16 artifacts reproducible. 0 UNRESOLVED.
+# STATUS: 17 of 17 artifacts reproducible. 0 UNRESOLVED.
 # The G0 artifact criterion was MET at 13 of 13 (see Artifacts_Final_Report.md); artifact 14
 # (eval_golden_read_a_file_ollama) was added under G3 (ADR-0041), after G0 closed.
 # ADR-0043 replaced the two Piper entries with four EMA Lightning files on 2026-12-31.
+# ADR-0042 added the local brain model (brain_local) the same day.
 # ─────────────────────────────────────────────────────────────────────────────────
 
 meta:
@@ -50,7 +51,7 @@ meta:
   supersedes: artifacts.lock.toml
   updated: "2026-12-31"
   retrieval_date: "2026-08-02"
-  resolved: 16
+  resolved: 17
   unresolved: 0
   gate: "G0 blocks while unresolved > 0"
   report: Artifact_Verification_Report.md
@@ -64,6 +65,38 @@ meta:
 # ═════════════════════════════════════════════════════════════════════════════════
 
 models:
+
+  # The local brain — ADR-0042. IDENTITY IS platform_manifest_sha256 PLUS BOTH GGUF HASHES.
+  # The label is a pointer its publisher can move, and Ollama cannot pull by digest.
+  # lionel.brain.identity reads the scalars below; keep them one per line.
+  brain_local:
+    status: RESOLVED
+    adr: ADR-0042
+    purpose: The language model the chat runs, and the one G3 is judged on.
+    label: "qwen3.5:4b"
+    version: "4b"
+    source_url: https://registry.ollama.ai/v2/library/qwen3.5/manifests/4b
+    platform_manifest_sha256: d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04
+    sha256: a9d0a3e1d8c91732a3812becd31f8d4a8ff57414903f226306069f0437e2ac50
+    bytes: 2648593216
+    projector_sha256: e56a899b1540860385465756dd308c84417410b94dbc1c380adffd20a921ca60
+    projector_bytes: 675569120
+    manifest_list_sha256: 492e37dc69072c5a189a0cf21d32d844c983d599e4553a1e4d2ebd3f6b1299e2
+    license: Apache-2.0
+    license_source: "layer sha256:50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32 of the platform manifest"
+    verification:
+      tier: A
+      provenance: registry-manifest
+      method: >-
+        The publisher's registry serves the platform manifest for the label; its bytes hash to
+        platform_manifest_sha256, and it lists both GGUF layers by digest. Both files were
+        hashed on the host and match. manifest_list_sha256 is context only: it changes when
+        another platform's build changes.
+      retrieved: "2026-12-31"
+      confirm_locally: sha256sum "$OLLAMA_MODELS"/blobs/sha256-a9d0a3e1* "$OLLAMA_MODELS"/blobs/sha256-e56a899b*
+    note: >-
+      The artifacts gate checks this pin's format, not the files, which are not in the
+      repository. evals/harness/local_run.py hashes them before and after a live evaluation.
 
   whisper_large_v3_turbo:
     status: RESOLVED

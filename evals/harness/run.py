@@ -84,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--model")
     args = parser.parse_args(argv)
     print()
-    print("== golden-transcript replay — ADR-0041's G3 slice (anthropic, ollama)")
+    print("== golden-transcript replay — provider equivalence, due at G8 (ADR-0042)")
     print(f"   golden cases: {GOLDEN_DIR}")
     print()
 

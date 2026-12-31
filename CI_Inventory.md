@@ -8,12 +8,12 @@
 | | |
 |---|---|
 | Gates | **23** |
-| Rules | **153** |
+| Rules | **154** |
 | Workflow jobs | **27** |
 | Current state | **all gates pass · 0 broken** |
 | Runner | `bash ci/run_gates.sh [gate]` |
-| Self-test | `bash ci/self_test.sh` — 36/36 planted violations caught |
-| Runtime code | **23 files** under `src/lionel/` |
+| Self-test | `bash ci/self_test.sh` — 37/37 planted violations caught |
+| Runtime code | **24 files** under `src/lionel/` |
 
 ---
 
@@ -37,7 +37,7 @@ Every gate is a standalone script. None depends on another, so a failure never c
 | 12 | [`licenses`](ci/gates/gate_licenses.py) | ADR-0013 | 6 |
 | 13 | [`markdown`](ci/gates/gate_markdown.py) | — | 3 |
 | 14 | [`dependencies`](ci/gates/gate_dependencies.py) | ADR-0013 | 3 |
-| 15 | [`mcp`](ci/gates/gate_mcp.py) | ADR-0032, ADR-0013, ADR-0015 | 4 |
+| 15 | [`mcp`](ci/gates/gate_mcp.py) | ADR-0032, ADR-0013, ADR-0015, ADR-0042 | 5 |
 | 16 | [`shell`](ci/gates/gate_shell.py) | ADR-0011, ADR-0014 | 3 |
 | 17 | [`architecture`](ci/gates/gate_architecture.py) | ADR-0001, ADR-0006, ADR-0007, ADR-0009, ADR-0010, ADR-0011, ADR-0012, ADR-0025, ADR-0026 | 18 |
 | 18 | [`l0-conformance`](ci/gates/gate_l0_conformance.py) | ADR-0007, ADR-0011, ADR-0013, ADR-0006, ADR-0012 | 24 |
@@ -104,7 +104,7 @@ Which decisions have an executable test, and which do not.
 | Job | Type | Notes |
 |---|---|---|
 | 23 policy gates | one per gate | **No `needs:` between them.** Independent by design |
-| `gate-self-test` | meta | Plants 36 known violations, asserts each is caught |
+| `gate-self-test` | meta | Plants 37 known violations, asserts each is caught |
 | `l0-conformance` | blocking | `needs: [structure, contracts, architecture]`. ADR-0007 |
 | `checksum` · `generated-docs` · `gate-coverage` | **meta** | Check the pipeline, not the repository. ADR-0030 |
 | `windows-policy-gates` | platform | `windows-latest` under Git Bash. ADR-0002, ADR-0014 |
@@ -158,6 +158,7 @@ A gate that passes a clean repository but would miss a real violation is decorat
 | a licence that is on no allowlist | `licenses` | LIC-004 |
 | a dependency with no version bound | `dependencies` | DEP-001 |
 | an MCP server that resolves its package at launch | `mcp` | MCP-001 |
+| a runtime capability whose package version is a range | `mcp` | MCP-004 |
 | a change to the architecture checksum set | `checksum` | CHECKSUM-001 |
 | a CRLF file inside the architecture checksum set | `checksum` | CHECKSUM-004 |
 | a hand-edited generated document | `generated-docs` | GEN-001 |
@@ -165,7 +166,7 @@ A gate that passes a clean repository but would miss a real violation is decorat
 | a quoted config block that differs from the file by one line | `doc-quotes` | QUOTE-001 |
 | a forbidden package installed transitively | `dependencies` | DEP-003 |
 
-**36/36 caught.**
+**37/37 caught.**
 
 ---
 

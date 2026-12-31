@@ -11,10 +11,9 @@
   "capabilities": {
     "filesystem": {
       "transport": "stdio",
-      "command": "npx",
+      "command": "node",
       "args": [
-        "-y",
-        "@modelcontextprotocol/server-filesystem",
+        "D:/Projects/L.I.O.N.E.L/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js",
         "D:/Projects/L.I.O.N.E.L"
       ],
       "scope": "project_root_only",
@@ -26,6 +25,7 @@
       "owner": "capabilities",
       "phase": "G1",
       "trust_level": "external_content",
+      "note": "Pinned in package.json and package-lock.json and installed with `npm ci` (ADR-0013, ADR-0042). Started from the installed copy, so launching it never contacts npm.",
       "governance_note": "Reads files on the host. ADR-0012 classes file contents as untrusted, so output is external_content even though the capability itself is local."
     },
     "github": {

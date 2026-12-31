@@ -323,6 +323,10 @@ mcp:
   # the failure ADR-0013 names: "a rebuild in three months produces a different system".
   npm_style_commands: ["npx", "bunx", "pnpm", "npm", "yarn"]
   python_style_commands: ["uvx", "pipx"]
+  # ADR-0042 F11: the runtime registry is held to the same rule. A server started from
+  # node_modules is pinned by package.json, so that file must name an exact version.
+  runtime_registry: config/capabilities.registry.json
+  node_manifest: package.json
   require_exact_pin: true          # name@1.2.3 · pkg==1.2.3. Ranges and `latest` are not pins.
   require_egress_note: true        # x-lionel.egress — what leaves the machine, and to whom.
 
@@ -663,7 +667,7 @@ preflight:
       probe: "node --version"
       extract: '([0-9]+\.[0-9]+(\.[0-9]+)?)'
       required_at: now
-      why: "npx launches the filesystem capability and the ADR-0032 dev-tooling servers."
+      why: "Runs the filesystem capability; npx launches the ADR-0032 dev-tooling servers."
     - id: uv
       minimum: "0.5"
       probe: "uv --version"
@@ -716,13 +720,18 @@ preflight:
   # The v1.0 DoD clause "the filesystem server lists the project root" splits in
   # two here. That the declared root EXISTS is a host fact, checked on every run —
   # it is how the stale Desktop path was found. That the server STARTS and refuses
-  # to escape needs npx and a fetch, so it lives below.
+  # to escape means launching it, so it lives below.
   live_checks:
     - id: filesystem-escape
       why: >-
         v1.0 Phase 1 DoD: the filesystem capability starts, lists the project root,
         and REFUSES a read outside it. The refusal is the half worth testing — a
         server that lists the root and also lists C:/Windows has passed nothing.
+    - id: model-identity
+      why: >-
+        ADR-0042: the installed brain model is the one the lock pins, and the filesystem
+        server describes its tools as it did when G3 was measured. Reports "not recorded"
+        until a signed evaluation exists. Needs Ollama running.
     - id: github-identity
       why: >-
         v1.0 Phase 1 DoD: the digest-pinned GitHub MCP container starts and `get_me`

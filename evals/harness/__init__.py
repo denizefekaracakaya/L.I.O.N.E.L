@@ -1,5 +1,9 @@
 """The golden-transcript replay harness.  ADR-0041, ADR-0001, ADR-0027.
 
+DUE AT G8 SINCE 2026-12-31 (ADR-0042)
+    What follows was written when this comparison belonged to G3. G3 is now judged by
+    `local_model.py` in this folder; read "G3" below as G8.
+
 WHAT THIS IS THE G3 SLICE OF
     `ADR-0021` designed the full evaluation harness — golden set, STT WER, wake FAR/FRR,
     TTS intelligibility, a persisted leaderboard — for G8. `ADR-0041` pulled forward only

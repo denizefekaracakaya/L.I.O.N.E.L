@@ -155,7 +155,14 @@ else
   here="$(pwd -W 2>/dev/null || pwd)"
   while IFS=$'\t' read -r name path; do
     [[ -z "$name" ]] && continue
-    if [[ ! -d "$path" ]]; then
+    if [[ "$path" == */node_modules/* ]]; then
+      if [[ -f "$path" ]]; then
+        row "ok" "$G" "$name" "installed" "${D}$path${Z}"
+      else
+        row "MISS" "$R" "$name" "not installed" "run \`npm ci\` in the repository: $path"
+        blocking_failures=$((blocking_failures + 1))
+      fi
+    elif [[ ! -d "$path" ]]; then
       row "MISS" "$R" "$name" "no such dir" "declared root does not exist: $path"
       blocking_failures=$((blocking_failures + 1))
     else
@@ -211,7 +218,7 @@ if [[ "$LIVE" -eq 0 ]]; then
   python3 "$ROOT/scripts/_preflight_table.py" live
   echo "  ${D}re-run with --live to execute these. They reach the network.${Z}"
 else
-  echo "  ${Y}--live given: the two checks below WILL reach the network.${Z}"
+  echo "  ${Y}--live given: the GitHub check below WILL reach the network.${Z}"
 
   # Both handshakes run inside _preflight_table.py, not as a shell pipeline. The
   # pipeline version looked right and could not pass: `printf ... | server` closes
@@ -248,6 +255,7 @@ else
   }
 
   live_check "filesystem" live-filesystem
+  live_check "model" live-model
 
   # "Start Docker Desktop" and "issue a new token" are different jobs, so the
   # daemon is checked first rather than letting a dead daemon surface as a

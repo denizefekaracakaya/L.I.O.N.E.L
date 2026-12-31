@@ -1,0 +1,8 @@
+{
+  "name": "lionel-host-tools",
+  "description": "Node packages the host runtime starts. Installed with `npm ci`, never resolved at launch (ADR-0013, ADR-0042 F10).",
+  "private": true,
+  "dependencies": {
+    "@modelcontextprotocol/server-filesystem": "1.0.0"
+  }
+}

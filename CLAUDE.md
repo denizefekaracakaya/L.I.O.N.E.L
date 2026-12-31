@@ -5,11 +5,11 @@ A local-first voice assistant whose defining constraint is an **offline autonomy
 on 2026-09-02** — `Phase2_Final_Signoff.md` is now a dated record and out of `doc-claims`
 scope, and **Phase 3 (Brain Gateway, G3) is open**. Its DoD is MASTER_PLAN_v2 §10 Phase 3,
 as changed by ADR-0042 (2026-12-31): G3 is judged on the local model, and the Anthropic
-comparison moved to G8. `Phase3_Entry_Checklist.md` item 3 lists what is not built yet.
+comparison moved to G8. `Phase3_Entry_Checklist.md` item 3 lists what is built and what is left.
 
 **This repository is an architecture first, and runtime code second.** 43 ADRs, 27
 JSON Schemas + 3 protobuf contracts, a pinned artifact lock — and a policy pipeline that
-enforces them: 23 gates, 153 rules, 27 CI jobs.
+enforces them: 23 gates, 154 rules, 27 CI jobs.
 
 ---
 
@@ -87,10 +87,11 @@ it — no fixed point to chase. Record it **last**.
 ```bash
 bash ci/run_gates.sh                    # 23/23, 0 broken
 bash ci/run_gates.sh <gate>             # one gate
-bash ci/self_test.sh                    # 36/36 assertions, 23/23 gates covered
+bash ci/self_test.sh                    # 37/37 assertions, 23/23 gates covered
 python3 scripts/architecture_checksum.py --verify
 python3 scripts/generate_ci_docs.py --check
 bash scripts/check_env.sh               # the host, not the repository
+python3 evals/harness/local_run.py      # ADR-0042. Replays the G3 recordings; red until one exists
 bash scripts/verify_memory.sh           # G2's live clauses. Starts and stops Qdrant
 bash scripts/memory_backup.sh selftest  # ADR-0038. Round-trips a real snapshot, live data untouched
 ```
@@ -259,6 +260,9 @@ scripts/                 architecture_checksum.py · generate_ci_docs.py · veri
 Phase3_Entry_Checklist.md  8 items. Item 3 is what G3 still needs (ADR-0042)
 MASTER_PLAN_v2.md        11 gated phases, G0–G10. Phase 3 scope is §10
 Architecture_Freeze.md   the frozen state, the checksum, and the change-control rules
+evals/local_model/       the G3 scenarios (ADR-0042). Changing the prompt, a tool or a setting
+                         makes the recordings out of date and needs a new live run
+package.json             the filesystem tool server, pinned. `npm ci` before the first chat
 .mcp.json                dev-tooling MCP servers (ADR-0032). Pinned, egress-declared,
                          credential-free. NOT in the checksum set; no gate may depend on it
 ```

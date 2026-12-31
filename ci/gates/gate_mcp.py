@@ -18,6 +18,7 @@ RULES
     MCP-001  a package-backed command does not pin an exact version
     MCP-002  an entry does not declare what leaves the machine
     MCP-003  an entry carries a literal credential
+    MCP-004  a runtime capability is not started from an exactly pinned package
 
     MCP-000 is not named in ADR-0032's Verification section, and it is mechanical
     necessity rather than a new decision: a malformed manifest is a file the repository
@@ -79,6 +80,48 @@ def check_pin(g, cfg, name, entry, manifest):
         "started their editor'. This is code running with the repository open.",
         f"Pin an exact version — {shape}. A range or a dist-tag such as `latest` is not "
         f"a pin.", manifest)
+
+
+def check_runtime(g, cfg):
+    """MCP-004. The registry the product itself launches from. ADR-0013, ADR-0042 F11."""
+    registry = cfg["runtime_registry"]
+    node_manifest = cfg["node_manifest"]
+    why = ("ADR-0013 pins Node packages with a lock file and `npm ci`, and ADR-0042 judges the "
+           "model on the tool descriptions this server sends. A version resolved at launch can "
+           "change both without a commit.")
+    package = ROOT / node_manifest
+    declared = (json.loads(read_text(package)).get("dependencies", {})
+                if package.is_file() else {})
+    resolvers = [c.lower() for c in cfg["npm_style_commands"] + cfg["python_style_commands"]]
+    for name, cap in sorted(json.loads(read_text(ROOT / registry))["capabilities"].items()):
+        if cap.get("transport") != "stdio":
+            continue
+        g.check()
+        command = re.sub(r"\.(cmd|exe|bat|ps1)$", "",
+                         cap["command"].replace("\\", "/").rsplit("/", 1)[-1].lower())
+        if command in resolvers:
+            g.fail("MCP-004", f"capability `{name}` resolves its package at launch with "
+                   f"`{cap['command']}`", why,
+                f"Declare the package in {node_manifest} with an exact version, install it with "
+                f"`npm ci`, and start the installed file with `node`.", registry)
+            continue
+        for arg in cap.get("args", []):
+            m = re.search(r"/node_modules/((?:@[^/]+/)?[^/]+)/", arg)
+            if m is None:
+                continue
+            version = declared.get(m[1], "")
+            if not _NPM_PIN.match(f"{m[1]}@{version}"):
+                g.fail("MCP-004", f"capability `{name}` runs `{m[1]}`, which {node_manifest} "
+                       f"declares as `{version or 'nothing'}`", why,
+                    "Name one exact version, such as `1.0.0`, and refresh package-lock.json.",
+                    node_manifest)
+            lock = package.with_name("package-lock.json")
+            locked = (json.loads(read_text(lock))["packages"].get(f"node_modules/{m[1]}", {})
+                      if lock.is_file() else {})
+            if version and locked.get("version") != version:
+                g.fail("MCP-004", f"package-lock.json does not lock `{m[1]}` at {version}", why,
+                    "Run `npm install --package-lock-only` and commit the lock file.",
+                    "package-lock.json")
 
 
 def check_egress(g, cfg, name, entry, manifest):
@@ -154,8 +197,9 @@ def check_secrets(g, cfg, name, entry, manifest):
 def main():
     p = load_policy()
     g = Gate("mcp", "Dev-tooling MCP servers are pinned and disclosed",
-             ["ADR-0032", "ADR-0013", "ADR-0015"])
+             ["ADR-0032", "ADR-0013", "ADR-0015", "ADR-0042"])
     cfg = p.get("mcp", {}) or {}
+    check_runtime(g, cfg)
     manifest = cfg.get("manifest", ".mcp.json")
     f = ROOT / manifest
 

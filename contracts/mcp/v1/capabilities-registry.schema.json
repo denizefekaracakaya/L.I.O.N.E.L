@@ -297,10 +297,9 @@
       "capabilities": {
         "filesystem": {
           "transport": "stdio",
-          "command": "npx",
+          "command": "node",
           "args": [
-            "-y",
-            "@modelcontextprotocol/server-filesystem",
+            "D:/Projects/L.I.O.N.E.L/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js",
             "D:/Projects/L.I.O.N.E.L"
           ],
           "scope": "project_root_only",
