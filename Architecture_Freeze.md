@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Architecture version | **3.0.0** |
+| Architecture version | **3.1.0** |
 | Freeze date | **2026-08-10** |
 | Tag | `architecture-1.21.0` is the latest. Later versions are not tagged yet |
 | Status | **FROZEN** — G2 signed 2026-09-02, Phase 3 open, ADR-0039 in force; the freeze governs the architecture, not the code written against it |
-| Previous versions | **2.0.0**, **1.26.0**, **1.25.1**, **1.25.0**, **1.24.0**, **1.23.0**, **1.22.0**, **1.21.0**, **1.20.0**, **1.19.0**, **1.18.0**, **1.17.1**, **1.17.0**, **1.16.0**, **1.15.0**, **1.14.0**, **1.13.0**, **1.12.1**, **1.12.0**, **1.11.0**, **1.10.0**, **1.9.1**, **1.9.0**, **1.8.0**, **1.7.0**, **1.6.0**, **1.5.0**, **1.4.0**, **1.3.0**, **1.2.0**, **1.1.1**, **1.1.0**, **1.0.0** — tagged up to 1.21.0, all unchanged and still valid |
+| Previous versions | **3.0.0**, **2.0.0**, **1.26.0**, **1.25.1**, **1.25.0**, **1.24.0**, **1.23.0**, **1.22.0**, **1.21.0**, **1.20.0**, **1.19.0**, **1.18.0**, **1.17.1**, **1.17.0**, **1.16.0**, **1.15.0**, **1.14.0**, **1.13.0**, **1.12.1**, **1.12.0**, **1.11.0**, **1.10.0**, **1.9.1**, **1.9.0**, **1.8.0**, **1.7.0**, **1.6.0**, **1.5.0**, **1.4.0**, **1.3.0**, **1.2.0**, **1.1.1**, **1.1.0**, **1.0.0** — tagged up to 1.21.0, all unchanged and still valid |
 | Governance | **0 ADRs pending.** ADR-0042 accepted 2026-12-31, superseding ADR-0001 and ADR-0041. ADR-0043 accepted the same day, superseding ADR-0017. ADR-0040 accepted 2026-09-10 and in force |
 
 > **In force.** 1.1.0 is additive: it adds three decisions and three gates, and changes no
@@ -66,6 +66,10 @@
 ---
 
 ## 1. Architecture version
+
+**3.1.0** — MINOR over 3.0.0: the G3 evaluation ADR-0042 decided is built, except its CI job and
+its live run. `artifacts.lock.yaml` gains the local brain model, the filesystem server is pinned,
+and `MCP-004` holds the runtime registry to exact versions. No decision changed. §9.38.
 
 **3.0.0** — MAJOR over 2.0.0: ADR-0042 supersedes ADR-0001 and ADR-0041. G3 is judged on the
 local model; the Anthropic comparison moves to G8. §9.37.
@@ -233,13 +237,13 @@ Deterministic SHA-256 over the architecture-defining set — sorted paths, path 
 file bytes, grouped, then the group digests concatenated and hashed.
 
 ```
-ARCHITECTURE CHECKSUM                                          architecture 3.0.0
-sha256:bd91c1160ef66c58295e05db95484bb1e57ee512ab6aa011a50133d12799d951
+ARCHITECTURE CHECKSUM                                          architecture 3.1.0
+sha256:87d73cd9953dd0b0991b18e547818969a983663f728ce6b0595da2aaf7d768d5
 
   ADRs        43 files  sha256:59ebc1d2b557b9821bb6973e3f9f48c4…
-  contracts   31 files  sha256:aba8c30861bacc7ba7bfa0953c1f78e2…
-  policy       8 files  sha256:f74e045acafa52e3c3309a014c4d72b6…
-  artifacts    1 file   sha256:226cc11e8888a4d8e26a6cad2a8fe656…
+  contracts   31 files  sha256:2492aa56e62fee141e33a568b4c81d34…
+  policy       8 files  sha256:9363aef8bfed65cb6154c198323e869b…
+  artifacts    1 file   sha256:e9157f029e375ce30a47e68ac22174e3…
   plan         1 file   sha256:7e3a71eb48414d2d2870cb6ed5e29901…
 
   84 files hashed
@@ -248,6 +252,8 @@ sha256:bd91c1160ef66c58295e05db95484bb1e57ee512ab6aa011a50133d12799d951
 Superseded values, kept so the earlier tags stay verifiable:
 
 ```
+architecture 3.0.0   sha256:bd91c1160ef66c58295e05db95484bb1e57ee512ab6aa011a50133d12799d951
+                     84 files — ADRs 43 · contracts 31 · policy 8 · artifacts 1 · plan 1
 architecture 2.0.0   sha256:3028e683d2233a08f6d0fa6f9289aca50e4a3a4892a05dfc2dc6569b3a8309d2
                      84 files — ADRs 43 · contracts 31 · policy 8 · artifacts 1 · plan 1
 architecture 1.26.0  sha256:e9ac5139e5d41ee3a23b7ed33a6a3bc35eefeaa9fb3c45eb8f763748fcc38fe4
@@ -373,12 +379,12 @@ The following are **frozen** at version 1.0.0. Changing any of them requires an 
 | **Architecture decisions** | **43 ADRs, 0001–0043** — 0001, 0004, 0017 and 0041 superseded (0001's Decision stays in force through 0042), the rest in force, **0 ADRs pending** |
 | **Contracts** | Contract set 1.1.0 — 27 JSON Schemas + 3 protobuf, 5 planes |
 | **Capability registry** | 5 capabilities, each declaring `requires_network`, `offline_allowed`, `owner`, `phase`, `trust_level` |
-| **Artifact lock** | 16 artifacts, all RESOLVED, tiers A=11 B=2 C=2 D=1 |
+| **Artifact lock** | 17 artifacts, all RESOLVED, tiers A=12 B=2 C=2 D=1 |
 | **Tier model** | L0–L3 per ADR-0007; L0 conformance is a blocking gate |
 | **Trust model** | 4 levels, monotonically non-increasing within a turn (ADR-0012) |
 | **Plane separation** | MCP = control, gRPC = data; no PCM on the control plane (ADR-0006) |
 | **Policy** | `ci/policy/policy.yaml` — 21 configuration sections (`doc_quotes` added at 1.12.0), and the count is now measured by `doc-claims` |
-| **CI gates** | **23 gates, 153 rules, 27 workflow jobs** — 18 checking the repository, 5 checking the pipeline (ADR-0030, ADR-0033, ADR-0035). Self-test 36/36, gate coverage 23/23 |
+| **CI gates** | **23 gates, 154 rules, 27 workflow jobs** — 18 checking the repository, 5 checking the pipeline (ADR-0030, ADR-0033, ADR-0035). Self-test 37/37, gate coverage 23/23 |
 | **Phase plan** | MASTER_PLAN_v2 — 11 gated phases, G0–G10 |
 
 ---
@@ -2266,6 +2272,29 @@ are now separate stages.
 unmeasured until G8, and `anthropic` has never been tested live.
 
 MAJOR by §1. Checksum sha256:bd91c1160ef6…, 84 files.
+
+---
+
+### 9.38 Version 3.1.0 — the G3 evaluation exists, and has not been run
+
+ADR-0042's implementation stage, F7 to F12 except the CI job.
+
+| | |
+|---|---|
+| `artifacts.lock.yaml` | `brain_local`: the platform manifest digest and both GGUF hashes; 16 → 17 entries |
+| `config/capabilities.registry.json` | the filesystem server starts from `node_modules`, pinned at 1.0.0 by `package.json`. It was `npx -y` with no version, which broke ADR-0013. The registry schema's example shows the same command |
+| `ci/policy/policy.yaml` | `MCP-004` inputs; a preflight row for the model's identity |
+| `evals/`, `src/lionel/` | 16 scenarios, recorder, replay, signed manifest; the chat warns when its label no longer names the pinned model |
+
+**A recording is taken at the HTTP layer.** Replay runs the chat, the policy and the Ollama adapter
+as they are, so a change in any of them that alters a request makes the recording out of date.
+
+**The `recorded-evaluation` job is deliberately absent.** It fails while nothing is recorded. It
+arrives with the public key, in the commit the live run evaluates. Until then no document may
+say the local model has been evaluated: the tests use a scripted stand-in, not a model.
+
+MINOR by §1: a pinned entry and a rule enforcing ADR-0013, as 1.25.0 was. Checksum
+sha256:87d73cd9953d…, 84 files.
 
 ---
 

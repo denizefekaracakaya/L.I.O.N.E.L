@@ -32,6 +32,7 @@ from typing import Any, Callable, Mapping
 from lionel.brain.accounting import BrainQuotaConfig, QuotaGuard
 from lionel.brain.cancellation import CancellationRegistry
 from lionel.brain.factory import create_provider
+from lionel.brain.identity import ModelPin, ModelPinError
 from lionel.capabilities import CapabilityRegistry
 from lionel.capabilities import filesystem
 from lionel.capabilities.filesystem import READ_ONLY_FS_TOOLS, ToolBridge, _portable_schema
@@ -78,7 +79,8 @@ class ChatSession:
                  registry: CapabilityRegistry | None = None, quota: QuotaGuard | None = None,
                  write: Callable[[str], None] = lambda s: None,
                  now: Callable[[], datetime] = datetime.now,
-                 temperature: float = 0.6, ctx: int = DEFAULT_CTX) -> None:
+                 temperature: float = 0.6, ctx: int = DEFAULT_CTX,
+                 root: str = REPO_ROOT.as_posix()) -> None:
         self.policy = policy
         self.memory = memory
         self.write = write
@@ -91,7 +93,7 @@ class ChatSession:
             policy=policy, backends=backends)
 
         def system_prompt() -> str:
-            return SYSTEM_PROMPT.format(root=REPO_ROOT.as_posix(),
+            return SYSTEM_PROMPT.format(root=root,
                                         memory=MEMORY_ON if memory else MEMORY_OFF,
                                         now=now().strftime("%Y-%m-%d %H:%M (%A)"))
 
@@ -168,6 +170,21 @@ def _log_to_file() -> None:
     logger.propagate = False
 
 
+def model_warning(provider, model: str, pin: ModelPin) -> str | None:
+    """ADR-0042: the label can move. Say so when it no longer names the evaluated model.
+
+    Silent when the user chose another model, or the provider has no digest to report."""
+    read = getattr(provider, "installed_digest", None)
+    if model != pin.label or read is None:
+        return None
+    digest = read()
+    if digest is None or digest == pin.platform_manifest_sha256:
+        return None
+    return (f"{model} sabitlenen model değil (kurulu {digest[:12]}, "
+            f"beklenen {pin.platform_manifest_sha256[:12]}); ölçülen sonuçlar bu model için "
+            "geçerli değil.")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m lionel chat",
                                      description="Talk to L.I.O.N.E.L through the local brain.")
@@ -211,6 +228,12 @@ def main(argv: list[str] | None = None) -> int:
         out.flush()
 
     out.write(f"L.I.O.N.E.L — {provider_name}:{args.model} · ctx {args.ctx} · tier L0\n")
+    try:
+        warning = model_warning(provider, args.model, ModelPin.from_lock())
+    except (ModelPinError, OSError) as exc:
+        warning = f"model kimliği denetlenemedi: {exc}"
+    if warning:
+        out.write(f"  uyarı: {warning}\n")
     if health.get("state") == "loading":
         out.write("  model belleğe yükleniyor; ilk cevap birkaç saniye sürebilir.\n")
     with ProcessSupervisor("lionel-console") as supervisor:

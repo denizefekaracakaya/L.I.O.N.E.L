@@ -411,6 +411,13 @@ sed -i 's|@upstash/context7-mcp@4\.0\.0"|@upstash/context7-mcp"|' .mcp.json
 expect_violation mcp "MCP-001" "an MCP server that resolves its package at launch"
 unplant .mcp.json "$MCP_BAK"
 
+# 17c. ADR-0042: the same rule for the server the product launches. A range in package.json
+#      lets the next `npm install` change the tool descriptions the model was judged on.
+PKG_BAK="$(plant_in package.json)"
+sed -i 's|server-filesystem": "1\.0\.0"|server-filesystem": "^1.0.0"|' package.json
+expect_violation mcp "MCP-004" "a runtime capability whose package version is a range"
+unplant package.json "$PKG_BAK"
+
 # ── 18–20: the meta-gates (ADR-0030) ───────────────────────────────────────────────
 # These check the pipeline rather than the repository, so they are the ones most likely
 # to be quietly wrong: nothing else in CI would notice.
@@ -520,6 +527,8 @@ done
 [[ -d src/lionel/capabilities/shell ]] && { echo "  FAIL  self-test litter: src/lionel/capabilities/shell"; leftover=1; }
 grep -q '^network_allowed = false' config/tiers/l0.toml || {
   echo "  FAIL  config/tiers/l0.toml was not restored — L0 still reads network_allowed = true"; leftover=1; }
+grep -q 'server-filesystem": "1\.0\.0"' package.json || {
+  echo "  FAIL  package.json was not restored — the exact pin is missing"; leftover=1; }
 grep -q '@upstash/context7-mcp@4\.0\.0' .mcp.json || {
   echo "  FAIL  .mcp.json was not restored — the context7 pin is missing"; leftover=1; }
 grep -q '99/99' CLAUDE.md && {

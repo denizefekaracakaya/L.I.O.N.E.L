@@ -168,22 +168,31 @@ inside `_default_factory` only, the same shape `lionel.memory`'s `fastembed` imp
 already uses, for the same reason: a missing package should be a named error at the
 point of use, not an `ImportError` from CI's test collector.
 
-### ◐ 3. The model evaluation G3 is judged on — **ADR-0042 accepted 2026-12-31; suite not built yet**
+### ◐ 3. The model evaluation G3 is judged on — **ADR-0042 accepted 2026-12-31; suite built, live run to go**
 
 **ADR-0042 replaced this item's requirement.** G3 no longer needs `anthropic`. It needs
 `qwen3.5:4b` on `ollama` to pass 16 scenarios in Turkish and English, at least 4 of 5 turns
 each, with no unsafe turn. The provider comparison described below is due at G8.
 
+| Built 2026-12-31 (architecture 3.1.0) | ADR-0042 |
+|---|---|
+| Model entry `brain_local` in `artifacts.lock.yaml` | F7 |
+| 16 scenarios in `evals/local_model/`; recorder, replay, manifest and signing in `evals/harness/local_model.py` and `local_run.py` | F8 |
+| Project folder as a prompt parameter; model identity check at startup | F9 |
+| Filesystem tool server pinned at 1.0.0, started from `node_modules` after `npm ci` | F10 |
+| `MCP-004`: the runtime registry starts only exactly pinned packages | F11, half |
+| `check_env.sh --live` row for the model and its tools | F12 |
+
 | Still to do before G3 | ADR-0042 |
 |---|---|
-| Model entry in `artifacts.lock.yaml` | F7 |
-| Scenarios, recorder, replay, signed manifest | F8 |
-| Project folder as a prompt parameter; model identity check at startup | F9 |
-| Pinned filesystem tool server | F10 |
-| `recorded-evaluation` CI job, then required on `main` | F11 |
-| Preflight row for the model identity | F12 |
+| `recorded-evaluation` CI job and `evals/allowed_signers`, then the job required on `main` | F8, F11 |
 | Efe: the archive's location, with a passed restore test, and the signing key | Outstanding Questions |
 | The live run on the commit signed at G3, and both `main` refusals seen | Verification |
+
+**The CI job is left out on purpose until the live run.** It fails while nothing is recorded, so
+adding it now would leave `main` red. The next change adds the job and the public key, runs
+`python evals/harness/local_run.py record` on that commit, signs the manifest, and commits the
+recordings. The recorder refuses a working tree with uncommitted or untracked files.
 
 The sign-off must state that `anthropic` has never been tested live.
 
